@@ -64,7 +64,7 @@
     .slide {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
       width: 100%; height: 100%; opacity: 0; visibility: hidden;
-      transition: opacity 0.55s ease, visibility 0.55s ease;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
       display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
       pointer-events: none;
     }
@@ -180,7 +180,9 @@
       cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease;
     }
     .circle-page-btn:hover { border-color: #FFD700; color: #FFD700; background: rgba(255,215,0,0.18); transform: scale(1.06); }
-    .circle-page-btn.active { background: #FFD700; color: #000; border-color: #FFD700; box-shadow: 0 0 12px rgba(255,215,0,0.75); transform: scale(1.06); }
+    .circle-page-btn.active { background: #FFD700; color: #000; border-color: #FFD700; box-shadow: 0 0 12px rgba(255,215,0,0.75); }
+    .circle-page-btn.current { transform: scale(1.06); box-shadow: 0 0 0 1px rgba(255,255,255,0.82), 0 0 12px rgba(255,215,0,0.55); }
+    .circle-page-btn.active.current { box-shadow: 0 0 0 1px rgba(255,255,255,0.88), 0 0 12px rgba(255,215,0,0.8); }
     .page-num { font-family: sans-serif; font-size: 0.95rem; color: #FFD700; font-weight: 700; min-width: 22px; text-align: center; line-height: 1; }
     .progress-container { width: 120px; height: 4px; background: rgba(255,255,255,0.15); border-radius: 4px; overflow: hidden; }
     .progress-bar { height: 100%; background: #FFD700; width: 0%; transition: width 0.3s ease; box-shadow: 0 0 10px #FFD700; }
@@ -310,7 +312,11 @@
   ],
   "titleSize": 2.5,
   "textSize": 2.8,
-  "navMode": "slider"
+  "navMode": "numbers",
+  "markedSlides": [
+    1,
+    3
+  ]
 }</script>
   <script>
     const STORAGE_KEY = 'presentationState';
@@ -324,8 +330,14 @@
         slides: saved.slides,
         titleSize: Number(saved.titleSize) || embeddedState.titleSize,
         textSize: Number(saved.textSize) || embeddedState.textSize,
-        navMode: saved.navMode === 'numbers' ? 'numbers' : 'slider'
-      } : embeddedState;
+        navMode: saved.navMode === 'numbers' ? 'numbers' : 'slider',
+        markedSlides: Array.isArray(saved.markedSlides)
+          ? Array.from(new Set(saved.markedSlides.filter((i) => typeof i === 'number' && i >= 0 && i < saved.slides.length)))
+          : [0]
+      } : {
+        ...embeddedState,
+        markedSlides: Array.isArray(embeddedState.markedSlides) ? embeddedState.markedSlides : [0]
+      };
     } catch {
       state = embeddedState;
     }
@@ -362,7 +374,6 @@
 
     function renderSlides() {
       slidesMount.innerHTML = '';
-      if (isEditing) return;
       state.slides.forEach((slide, idx) => {
         const sDiv = document.createElement('div');
         sDiv.className = 'slide' + (idx === currentIndex ? ' active' : '');
@@ -388,6 +399,17 @@
       });
     }
 
+    function updateActiveSlide() {
+      const slideEls = slidesMount.querySelectorAll('.slide');
+      slideEls.forEach((slideEl, idx) => {
+        if (idx === currentIndex) {
+          slideEl.classList.add('active');
+        } else {
+          slideEl.classList.remove('active');
+        }
+      });
+    }
+
     function renderFooter() {
       footerText.textContent = state.title;
       document.title = state.title;
@@ -398,13 +420,24 @@
         state.slides.forEach((_, idx) => {
           const b = document.createElement('button');
           b.type = 'button';
-          b.className = 'circle-page-btn' + (idx === currentIndex ? ' active' : '');
+          const isMarked = Array.isArray(state.markedSlides) && state.markedSlides.includes(idx);
+          const isCurrent = idx === currentIndex;
+          b.className = 'circle-page-btn' + (isMarked ? ' active' : '') + (isCurrent ? ' current' : '');
+          b.setAttribute('aria-pressed', String(isMarked));
           b.textContent = String(idx + 1);
           b.onclick = (e) => {
             e.stopPropagation();
+            if (!Array.isArray(state.markedSlides)) state.markedSlides = [];
+            const pos = state.markedSlides.indexOf(idx);
+            if (pos >= 0) {
+              state.markedSlides.splice(pos, 1);
+            } else {
+              state.markedSlides.push(idx);
+            }
+            saveState();
             currentIndex = idx;
             isEditing = false;
-            syncUI();
+            updateSlideUI();
           };
           nav.appendChild(b);
         });
@@ -443,12 +476,18 @@
       cancelDelBtn.style.display = 'none';
     }
 
-    function syncUI() {
+    function updateSlideUI() {
       iconsContainer.style.display = isEditing ? 'none' : 'flex';
+      slidesMount.style.display = isEditing ? 'none' : 'block';
       editForm.classList.toggle('active', isEditing);
       updateModeBtn();
-      renderSlides();
+      updateActiveSlide();
       renderFooter();
+    }
+
+    function syncUI() {
+      renderSlides();
+      updateSlideUI();
     }
 
     function openEdit() {
@@ -460,7 +499,7 @@
       textSizeInput.value = Number(state.textSize).toFixed(1);
       resetDeleteConfirm();
       isEditing = true;
-      syncUI();
+      updateSlideUI();
     }
 
     function adjustInput(input, delta) {
@@ -514,11 +553,12 @@
       syncUI();
     };
 
-    document.getElementById('cancel-btn').onclick = () => { isEditing = false; resetDeleteConfirm(); syncUI(); };
+    document.getElementById('cancel-btn').onclick = () => { isEditing = false; resetDeleteConfirm(); updateSlideUI(); };
     document.getElementById('add-page-btn').onclick = () => {
       state.slides.push({ title: 'New Slide', lines: ['Click edit to modify', 'Add your content here'] });
       currentIndex = state.slides.length - 1;
       saveState();
+      renderSlides();
       openEdit();
     };
     deleteBtn.onclick = () => {
@@ -530,6 +570,9 @@
     cancelDelBtn.onclick = resetDeleteConfirm;
     confirmDelBtn.onclick = () => {
       state.slides.splice(currentIndex, 1);
+      state.markedSlides = (Array.isArray(state.markedSlides) ? state.markedSlides : [])
+        .filter((idx) => idx !== currentIndex)
+        .map((idx) => (idx > currentIndex ? idx - 1 : idx));
       currentIndex = Math.min(currentIndex, state.slides.length - 1);
       saveState();
       isEditing = false;
@@ -540,14 +583,14 @@
 
     document.getElementById('main-container').onclick = (e) => {
       if (isEditing || e.target.closest('.icons-container') || e.target.closest('.footer-recovered') || e.target.closest('button')) return;
-      if (e.clientX < window.innerWidth * 0.3 && currentIndex > 0) { currentIndex--; syncUI(); }
-      else if (e.clientX > window.innerWidth * 0.7 && currentIndex < state.slides.length - 1) { currentIndex++; syncUI(); }
+      if (e.clientX < window.innerWidth * 0.3 && currentIndex > 0) { currentIndex--; updateSlideUI(); }
+      else if (e.clientX > window.innerWidth * 0.7 && currentIndex < state.slides.length - 1) { currentIndex++; updateSlideUI(); }
     };
 
     document.addEventListener('keydown', (e) => {
       if (isEditing) return;
-      if ((e.key === 'ArrowRight' || e.key === 'n' || e.key === 'N') && currentIndex < state.slides.length - 1) { currentIndex++; syncUI(); }
-      if ((e.key === 'ArrowLeft' || e.key === 'p' || e.key === 'P') && currentIndex > 0) { currentIndex--; syncUI(); }
+      if ((e.key === 'ArrowRight' || e.key === 'n' || e.key === 'N') && currentIndex < state.slides.length - 1) { currentIndex++; updateSlideUI(); }
+      if ((e.key === 'ArrowLeft' || e.key === 'p' || e.key === 'P') && currentIndex > 0) { currentIndex--; updateSlideUI(); }
     });
 
     // Offline & Install Prompt
