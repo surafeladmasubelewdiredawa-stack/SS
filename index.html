@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⚡ Thomas Edison</title>
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="⚡ Thomas Edison">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+    html, body {
+      background: #0a0a0a;
+      color: #FFD700;
+      font-family: 'Noto Sans Ethiopic', sans-serif;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+    #bg-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    .presentation-container {
+      position: relative; width: 100%; height: 100%;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      z-index: 10; padding-bottom: 60px;
+    }
+    .install-btn {
+      position: fixed; top: 14px; left: 14px; z-index: 30;
+      display: none; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 999px;
+      border: 1px solid rgba(255, 215, 0, 0.6);
+      background: rgba(255, 215, 0, 0.15); color: #FFD700;
+      font-family: sans-serif; font-size: 0.72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.8px; cursor: pointer;
+    }
+    .install-btn:hover { background: #FFD700; color: #000; }
+    .install-btn.visible { display: inline-flex; }
+    .offline-badge {
+      position: fixed; bottom: 70px; left: 14px; z-index: 50;
+      display: none; padding: 5px 12px; border-radius: 999px;
+      border: 1px solid rgba(255, 215, 0, 0.6); background: rgba(0,0,0,0.9);
+      color: #FFD700; font-family: sans-serif; font-size: 0.72rem; font-weight: 700;
+    }
+    .offline-badge.visible { display: block; }
+    .notice-toast {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 60;
+      display: none; padding: 7px 16px; border-radius: 999px;
+      border: 1px solid rgba(255, 215, 0, 0.6); background: rgba(0,0,0,0.92);
+      color: #FFD700; font-family: sans-serif; font-size: 0.75rem; font-weight: 700;
+    }
+    .notice-toast.visible { display: block; }
+    .slide-wrapper {
+      position: relative; width: 95vw; height: 84vh; max-width: 1200px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      margin-bottom: 10px;
+    }
+    .slide {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 100%; height: 100%; opacity: 0; visibility: hidden;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+      pointer-events: none;
+    }
+    .slide.active { opacity: 1; visibility: visible; z-index: 2; }
+    .slide-content {
+      padding: 1.5rem 2rem; width: 100%; height: 100%;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; position: relative;
+    }
+    .icons-container {
+      position: absolute; top: 0; right: 0;
+      display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 20;
+    }
+    .icon-btn {
+      font-size: 1.35rem; color: rgba(255, 215, 0, 0.75); cursor: pointer;
+      padding: 8px; transition: color 0.25s, transform 0.25s;
+      background: none; border: none; font-family: sans-serif;
+    }
+    .icon-btn:hover { color: #FFD700; transform: scale(1.1); }
+    .display-content { width: 100%; display: flex; flex-direction: column; align-items: center; }
+    h3 {
+      font-weight: 900; color: #fff; padding: 0.5rem 1.2rem;
+      border-left: 3px solid #FFD700; border-right: 3px solid #FFD700;
+      text-shadow: 0 0 10px #FFD700; text-transform: uppercase;
+      margin-bottom: 2rem; display: inline-block; letter-spacing: 1px;
+    }
+    p {
+      margin: 0.6rem 0; line-height: 1.4; color: #FFD700; font-weight: 700;
+      text-shadow: 0 0 8px rgba(0,0,0,0.9), 0 0 12px rgba(255,215,0,0.3);
+      opacity: 0; transform: translateY(20px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .slide.active p { opacity: 1; transform: translateY(0); }
+    .edit-form {
+      display: none; flex-direction: column; align-items: center;
+      width: 100%; max-width: 620px; background: rgba(20, 20, 20, 0.96);
+      padding: 1.6rem; border-radius: 12px; border: 1px solid rgba(255, 215, 0, 0.4);
+      box-shadow: 0 0 30px rgba(255, 215, 0, 0.15);
+      gap: 0.85rem; max-height: 82vh; overflow-y: auto; z-index: 25; user-select: text;
+    }
+    .edit-form.active { display: flex; }
+    .global-label { width: 100%; text-align: left; font-size: 0.78rem; color: rgba(255,255,255,0.62); margin-bottom: -0.45rem; }
+    .edit-input {
+      width: 100%; padding: 0.7rem 0.9rem; background: #111;
+      border: 1px solid rgba(255,215,0,0.3); color: #FFD700;
+      font-family: 'Noto Sans Ethiopic', sans-serif; font-size: 0.95rem;
+      border-radius: 6px; outline: none; user-select: text;
+    }
+    .edit-input:focus { border-color: #FFD700; }
+    .edit-textarea { min-height: 115px; resize: vertical; }
+    .size-control-wrapper { display: flex; flex-direction: column; gap: 0.45rem; width: 100%; }
+    .size-control {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #111; padding: 0.35rem 0.6rem; border-radius: 6px;
+      border: 1px solid rgba(255,215,0,0.3);
+    }
+    .size-label { font-family: sans-serif; font-size: 0.72rem; color: rgba(255,255,255,0.52); }
+    .size-input-group { display: flex; align-items: center; gap: 0.35rem; }
+    .size-btn {
+      background: #333; color: #FFD700; border: 1px solid rgba(255,215,0,0.4);
+      width: 22px; height: 22px; border-radius: 4px; cursor: pointer;
+      font-weight: bold; font-size: 0.85rem; display: flex; align-items: center; justify-content: center;
+    }
+    .size-btn:hover { background: #FFD700; color: #000; }
+    .size-input {
+      width: 44px; text-align: center; background: #000;
+      border: 1px solid rgba(255,215,0,0.4); color: #FFD700; padding: 0.2rem;
+      border-radius: 4px; font-family: sans-serif; font-weight: bold; font-size: 0.75rem;
+      user-select: text; -moz-appearance: textfield;
+    }
+    .size-input::-webkit-outer-spin-button, .size-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .unit-label { color: rgba(255,215,0,0.6); font-size: 0.7rem; font-family: sans-serif; }
+    .form-buttons { display: flex; justify-content: space-between; align-items: center; gap: 0.65rem; width: 100%; flex-wrap: wrap; }
+    .btn-group { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .btn {
+      padding: 0.5rem 0.95rem; font-family: 'Noto Sans Ethiopic', sans-serif;
+      font-weight: 700; font-size: 0.75rem; border-radius: 999px; cursor: pointer;
+      border: 1px solid transparent; transition: all 0.25s ease; text-transform: uppercase; letter-spacing: 0.7px;
+    }
+    .btn-save { background: #FFD700; color: #000; padding: 0.5rem 1.35rem; }
+    .btn-save:hover { background: #fff; box-shadow: 0 0 15px #FFD700; }
+    .btn-mode { background: #1f1f1f; color: #FFD700; border-color: rgba(255,215,0,0.6); }
+    .btn-mode.active { background: rgba(255,215,0,0.25); border-color: #FFD700; box-shadow: 0 0 12px rgba(255,215,0,0.35); }
+    .btn-cancel { background: transparent; color: #FFD700; border-color: rgba(255,215,0,0.5); }
+    .btn-cancel:hover { background: rgba(255,215,0,0.1); border-color: #FFD700; }
+    .btn-add-page { background: rgba(255,215,0,0.15); color: #FFD700; border-color: rgba(255,215,0,0.5); }
+    .btn-add-page:hover { background: #FFD700; color: #000; }
+    .btn-delete { background: rgba(239,68,68,0.12); color: #fca5a5; border-color: rgba(248,113,113,0.5); }
+    .btn-delete:hover { background: rgba(239,68,68,0.28); color: #fee2e2; }
+    .btn-confirm-del { background: rgba(239,68,68,0.88); color: #fff; border-color: #f87171; }
+    .footer-recovered {
+      position: fixed; bottom: 0; left: 0; width: 100%; height: 60px;
+      background: rgba(0, 0, 0, 0.85); border-top: 1px solid rgba(255, 215, 0, 0.5);
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 20px; backdrop-filter: blur(4px); z-index: 40; gap: 12px;
+    }
+    .footer-info {
+      color: rgba(255, 215, 0, 0.78); font-size: 0.9rem; font-family: sans-serif;
+      font-weight: bold; letter-spacing: 0.8px; white-space: nowrap; overflow: hidden;
+      text-overflow: ellipsis; max-width: 45%;
+    }
+    .controls-wrapper { display: flex; align-items: center; max-width: 65%; overflow-x: auto; scrollbar-width: none; }
+    .controls-wrapper::-webkit-scrollbar { display: none; }
+    .controls {
+      display: flex; justify-content: center; align-items: center; gap: 10px;
+      background: rgba(0, 0, 0, 0.75); padding: 5px 16px; border-radius: 40px;
+      border: 1px solid rgba(255, 215, 0, 0.4); box-shadow: 0 0 12px rgba(255, 215, 0, 0.1);
+    }
+    .controls-circles { gap: 8px; padding: 5px 10px; }
+    .circle-page-btn {
+      width: 28px; height: 28px; min-width: 28px; border-radius: 9999px;
+      border: 1px solid rgba(255,215,0,0.5); background: rgba(0,0,0,0.8);
+      color: rgba(255,215,0,0.85); font-family: sans-serif; font-size: 0.8rem; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease;
+    }
+    .circle-page-btn:hover { border-color: #FFD700; color: #FFD700; background: rgba(255,215,0,0.18); transform: scale(1.06); }
+    .circle-page-btn.active { background: #FFD700; color: #000; border-color: #FFD700; box-shadow: 0 0 12px rgba(255,215,0,0.75); transform: scale(1.06); }
+    .page-num { font-family: sans-serif; font-size: 0.95rem; color: #FFD700; font-weight: 700; min-width: 22px; text-align: center; line-height: 1; }
+    .progress-container { width: 120px; height: 4px; background: rgba(255,255,255,0.15); border-radius: 4px; overflow: hidden; }
+    .progress-bar { height: 100%; background: #FFD700; width: 0%; transition: width 0.3s ease; box-shadow: 0 0 10px #FFD700; }
+    @media (max-width: 768px) {
+      .footer-recovered { height: 54px; padding: 0 12px; }
+      .progress-container { width: 80px; }
+      .circle-page-btn { width: 25px; height: 25px; min-width: 25px; font-size: 0.74rem; }
+      .form-buttons { flex-direction: column; }
+      .btn-group { justify-content: center; }
+    }
+    @media (max-width: 480px) {
+      .footer-info { font-size: 0.75rem; max-width: 36%; }
+      .progress-container { width: 50px; }
+      .controls { padding: 4px 10px; gap: 6px; }
+      .controls-circles { padding: 4px 8px; gap: 5px; }
+      .page-num { font-size: 0.8rem; min-width: 15px; }
+      .circle-page-btn { width: 24px; height: 24px; min-width: 24px; font-size: 0.7rem; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <button type="button" class="install-btn" id="install-btn">⬇ Install App</button>
+  <div class="offline-badge" id="offline-badge">Offline Mode</div>
+  <div class="notice-toast" id="notice-toast"></div>
+
+  <main class="presentation-container" id="main-container">
+    <div class="slide-wrapper" id="slide-wrapper">
+      <div class="icons-container" id="icons-container">
+        <button type="button" class="icon-btn" id="edit-btn" title="Edit Slide" aria-label="Edit Slide">✎</button>
+        <button type="button" class="icon-btn" id="download-btn" title="Download HTML" aria-label="Download HTML">⬇</button>
+      </div>
+      <div id="slides-mount"></div>
+      <div class="edit-form" id="edit-form">
+        <div class="global-label">Footer Name (Applies to all pages):</div>
+        <input type="text" class="edit-input" id="footer-input" placeholder="Footer Title">
+        <div class="global-label">Slide Title:</div>
+        <input type="text" class="edit-input" id="title-input" placeholder="Slide Title">
+        <div class="size-control-wrapper">
+          <div class="size-control">
+            <span class="size-label">Title Size</span>
+            <div class="size-input-group">
+              <button type="button" class="size-btn" id="title-dec">-</button>
+              <input type="number" class="size-input" id="title-size-input" min="0.5" max="10" step="0.1">
+              <button type="button" class="size-btn" id="title-inc">+</button>
+              <span class="unit-label">rem</span>
+            </div>
+          </div>
+          <div class="size-control">
+            <span class="size-label">Text Size</span>
+            <div class="size-input-group">
+              <button type="button" class="size-btn" id="text-dec">-</button>
+              <input type="number" class="size-input" id="text-size-input" min="0.5" max="10" step="0.1">
+              <button type="button" class="size-btn" id="text-inc">+</button>
+              <span class="unit-label">rem</span>
+            </div>
+          </div>
+        </div>
+        <div class="global-label">Slide Paragraphs:</div>
+        <textarea class="edit-input edit-textarea" id="lines-input" placeholder="One line per paragraph"></textarea>
+        <div class="form-buttons">
+          <div class="btn-group">
+            <button type="button" class="btn btn-add-page" id="add-page-btn">+ Add Page</button>
+            <button type="button" class="btn btn-delete" id="delete-page-btn">Delete</button>
+            <button type="button" class="btn btn-confirm-del" id="confirm-del-btn" style="display:none;">Confirm</button>
+            <button type="button" class="btn btn-cancel" id="cancel-del-btn" style="display:none;">No</button>
+            <button type="button" class="btn btn-cancel" id="cancel-btn">Cancel</button>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-mode" id="mode-toggle-btn">① 123</button>
+            <button type="button" class="btn btn-save" id="save-btn">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer-recovered" id="footer-bar">
+      <div class="footer-info" id="footer-text"></div>
+      <div class="controls-wrapper" id="controls-wrapper"></div>
+    </footer>
+  </main>
+
+  <script id="initial-state" type="application/json">{
+  "title": "⚡ Thomas Edison",
+  "slides": [
+    {
+      "title": "Thomas Edison",
+      "lines": [
+        "1847 – 1931",
+        "Milan, Ohio",
+        "Inventor \u0026 Innovator"
+      ]
+    },
+    {
+      "title": "Key Inventions",
+      "lines": [
+        "• Light Bulb (1879)",
+        "• Phonograph (1877)",
+        "• Motion Picture Camera",
+        "• Electric Power Distribution"
+      ]
+    },
+    {
+      "title": "Menlo Park",
+      "lines": [
+        "The First Industrial Lab",
+        "Innovation \u0026 Teamwork",
+        "New Jersey, USA"
+      ]
+    },
+    {
+      "title": "Famous Quotes",
+      "lines": [
+        "• 'Genius is 1% inspiration…'",
+        "• 'I have not failed…'",
+        "• 'Just found 10,000 ways…'"
+      ]
+    },
+    {
+      "title": "Legacy",
+      "lines": [
+        "1,093 Patents",
+        "Holder of Light",
+        "Died 1931"
+      ]
+    }
+  ],
+  "titleSize": 2.5,
+  "textSize": 2.8,
+  "navMode": "slider"
+}</script>
+  <script>
+    const STORAGE_KEY = 'presentationState';
+    const embeddedState = JSON.parse(document.getElementById('initial-state').textContent);
+
+    let state;
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      state = saved && Array.isArray(saved.slides) && saved.slides.length > 0 ? {
+        title: saved.title || embeddedState.title,
+        slides: saved.slides,
+        titleSize: Number(saved.titleSize) || embeddedState.titleSize,
+        textSize: Number(saved.textSize) || embeddedState.textSize,
+        navMode: saved.navMode === 'numbers' ? 'numbers' : 'slider'
+      } : embeddedState;
+    } catch {
+      state = embeddedState;
+    }
+
+    let currentIndex = 0;
+    let isEditing = false;
+
+    const slidesMount = document.getElementById('slides-mount');
+    const iconsContainer = document.getElementById('icons-container');
+    const editForm = document.getElementById('edit-form');
+    const footerText = document.getElementById('footer-text');
+    const controlsWrapper = document.getElementById('controls-wrapper');
+    const modeToggleBtn = document.getElementById('mode-toggle-btn');
+    const noticeToast = document.getElementById('notice-toast');
+    const footerInput = document.getElementById('footer-input');
+    const titleInput = document.getElementById('title-input');
+    const linesInput = document.getElementById('lines-input');
+    const titleSizeInput = document.getElementById('title-size-input');
+    const textSizeInput = document.getElementById('text-size-input');
+    const deleteBtn = document.getElementById('delete-page-btn');
+    const confirmDelBtn = document.getElementById('confirm-del-btn');
+    const cancelDelBtn = document.getElementById('cancel-del-btn');
+
+    function showNotice(msg) {
+      noticeToast.textContent = msg;
+      noticeToast.classList.add('visible');
+      clearTimeout(window.__noticeTimer);
+      window.__noticeTimer = setTimeout(() => noticeToast.classList.remove('visible'), 2500);
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function renderSlides() {
+      slidesMount.innerHTML = '';
+      if (isEditing) return;
+      state.slides.forEach((slide, idx) => {
+        const sDiv = document.createElement('div');
+        sDiv.className = 'slide' + (idx === currentIndex ? ' active' : '');
+        const cDiv = document.createElement('div');
+        cDiv.className = 'slide-content';
+        const dDiv = document.createElement('div');
+        dDiv.className = 'display-content';
+        if (slide.title) {
+          const h3 = document.createElement('h3');
+          h3.textContent = slide.title;
+          h3.style.fontSize = state.titleSize + 'rem';
+          dDiv.appendChild(h3);
+        }
+        (slide.lines || []).forEach((line) => {
+          const p = document.createElement('p');
+          p.textContent = line;
+          p.style.fontSize = state.textSize + 'rem';
+          dDiv.appendChild(p);
+        });
+        cDiv.appendChild(dDiv);
+        sDiv.appendChild(cDiv);
+        slidesMount.appendChild(sDiv);
+      });
+    }
+
+    function renderFooter() {
+      footerText.textContent = state.title;
+      document.title = state.title;
+      controlsWrapper.innerHTML = '';
+      const nav = document.createElement('nav');
+      if (state.navMode === 'numbers') {
+        nav.className = 'controls controls-circles';
+        state.slides.forEach((_, idx) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'circle-page-btn' + (idx === currentIndex ? ' active' : '');
+          b.textContent = String(idx + 1);
+          b.onclick = (e) => {
+            e.stopPropagation();
+            currentIndex = idx;
+            isEditing = false;
+            syncUI();
+          };
+          nav.appendChild(b);
+        });
+      } else {
+        nav.className = 'controls';
+        const cur = document.createElement('span');
+        cur.className = 'page-num';
+        cur.textContent = String(currentIndex + 1);
+        const pc = document.createElement('div');
+        pc.className = 'progress-container';
+        const pb = document.createElement('div');
+        pb.className = 'progress-bar';
+        pb.style.width = (((currentIndex + 1) / state.slides.length) * 100) + '%';
+        pc.appendChild(pb);
+        const tot = document.createElement('span');
+        tot.className = 'page-num';
+        tot.textContent = String(state.slides.length);
+        nav.append(cur, pc, tot);
+      }
+      controlsWrapper.appendChild(nav);
+    }
+
+    function updateModeBtn() {
+      if (state.navMode === 'numbers') {
+        modeToggleBtn.textContent = '≡ Slider';
+        modeToggleBtn.classList.add('active');
+      } else {
+        modeToggleBtn.textContent = '① 123';
+        modeToggleBtn.classList.remove('active');
+      }
+    }
+
+    function resetDeleteConfirm() {
+      deleteBtn.style.display = 'inline-block';
+      confirmDelBtn.style.display = 'none';
+      cancelDelBtn.style.display = 'none';
+    }
+
+    function syncUI() {
+      iconsContainer.style.display = isEditing ? 'none' : 'flex';
+      editForm.classList.toggle('active', isEditing);
+      updateModeBtn();
+      renderSlides();
+      renderFooter();
+    }
+
+    function openEdit() {
+      const s = state.slides[currentIndex];
+      footerInput.value = state.title;
+      titleInput.value = s.title || '';
+      linesInput.value = (s.lines || []).join('\n');
+      titleSizeInput.value = Number(state.titleSize).toFixed(1);
+      textSizeInput.value = Number(state.textSize).toFixed(1);
+      resetDeleteConfirm();
+      isEditing = true;
+      syncUI();
+    }
+
+    function adjustInput(input, delta) {
+      let val = parseFloat(input.value);
+      if (Number.isNaN(val)) val = 2.5;
+      val = Math.max(0.5, Math.min(10, Number((val + delta).toFixed(1))));
+      input.value = val.toFixed(1);
+    }
+
+    document.getElementById('edit-btn').onclick = (e) => { e.stopPropagation(); openEdit(); };
+    document.getElementById('download-btn').onclick = (e) => {
+      e.stopPropagation();
+      const el = document.getElementById('initial-state');
+      const prev = el.textContent;
+      el.textContent = JSON.stringify(state, null, 2).replace(/</g, '\\u003c');
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      el.textContent = prev;
+      const blob = new Blob([html], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(a.href);
+      showNotice('Downloaded index.html');
+    };
+
+    document.getElementById('title-dec').onclick = () => adjustInput(titleSizeInput, -0.1);
+    document.getElementById('title-inc').onclick = () => adjustInput(titleSizeInput, 0.1);
+    document.getElementById('text-dec').onclick = () => adjustInput(textSizeInput, -0.1);
+    document.getElementById('text-inc').onclick = () => adjustInput(textSizeInput, 0.1);
+
+    modeToggleBtn.onclick = () => {
+      state.navMode = state.navMode === 'slider' ? 'numbers' : 'slider';
+      saveState();
+      updateModeBtn();
+      renderFooter();
+    };
+
+    document.getElementById('save-btn').onclick = () => {
+      state.title = footerInput.value.trim() || '⚡ Presentation';
+      state.titleSize = Math.max(0.5, Math.min(10, parseFloat(titleSizeInput.value) || 2.5));
+      state.textSize = Math.max(0.5, Math.min(10, parseFloat(textSizeInput.value) || 2.8));
+      state.slides[currentIndex] = {
+        title: titleInput.value.trim(),
+        lines: linesInput.value.split('\n').map((l) => l.trim()).filter(Boolean)
+      };
+      saveState();
+      isEditing = false;
+      syncUI();
+    };
+
+    document.getElementById('cancel-btn').onclick = () => { isEditing = false; resetDeleteConfirm(); syncUI(); };
+    document.getElementById('add-page-btn').onclick = () => {
+      state.slides.push({ title: 'New Slide', lines: ['Click edit to modify', 'Add your content here'] });
+      currentIndex = state.slides.length - 1;
+      saveState();
+      openEdit();
+    };
+    deleteBtn.onclick = () => {
+      if (state.slides.length <= 1) { showNotice('Cannot delete the last remaining slide.'); return; }
+      deleteBtn.style.display = 'none';
+      confirmDelBtn.style.display = 'inline-block';
+      cancelDelBtn.style.display = 'inline-block';
+    };
+    cancelDelBtn.onclick = resetDeleteConfirm;
+    confirmDelBtn.onclick = () => {
+      state.slides.splice(currentIndex, 1);
+      currentIndex = Math.min(currentIndex, state.slides.length - 1);
+      saveState();
+      isEditing = false;
+      resetDeleteConfirm();
+      syncUI();
+    };
+    editForm.onclick = (e) => e.stopPropagation();
+
+    document.getElementById('main-container').onclick = (e) => {
+      if (isEditing || e.target.closest('.icons-container') || e.target.closest('.footer-recovered') || e.target.closest('button')) return;
+      if (e.clientX < window.innerWidth * 0.3 && currentIndex > 0) { currentIndex--; syncUI(); }
+      else if (e.clientX > window.innerWidth * 0.7 && currentIndex < state.slides.length - 1) { currentIndex++; syncUI(); }
+    };
+
+    document.addEventListener('keydown', (e) => {
+      if (isEditing) return;
+      if ((e.key === 'ArrowRight' || e.key === 'n' || e.key === 'N') && currentIndex < state.slides.length - 1) { currentIndex++; syncUI(); }
+      if ((e.key === 'ArrowLeft' || e.key === 'p' || e.key === 'P') && currentIndex > 0) { currentIndex--; syncUI(); }
+    });
+
+    // Offline & Install Prompt
+    const offlineBadge = document.getElementById('offline-badge');
+    const syncOnline = () => offlineBadge.classList.toggle('visible', !navigator.onLine);
+    window.addEventListener('online', syncOnline);
+    window.addEventListener('offline', syncOnline);
+    syncOnline();
+
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('install-btn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.classList.add('visible');
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      installBtn.classList.remove('visible');
+    });
+    installBtn.onclick = async (e) => {
+      e.stopPropagation();
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') installBtn.classList.remove('visible');
+      deferredPrompt = null;
+    };
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    syncUI();
+
+    // Background golden particles
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, particles = [];
+    function resizeCanvas() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
+    class Particle {
+      constructor() { this.reset(); }
+      reset() {
+        this.x = Math.random() * width; this.y = Math.random() * height;
+        this.size = Math.random() * 2.2 + 0.4;
+        this.speedX = (Math.random() - 0.5) * 0.3; this.speedY = (Math.random() - 0.5) * 0.3;
+        this.opacity = Math.random() * 0.5 + 0.15; this.twinkle = Math.random() * 0.025 + 0.005; this.direction = 1;
+      }
+      update() {
+        this.x += this.speedX; this.y += this.speedY; this.opacity += this.twinkle * this.direction;
+        if (this.opacity > 0.8 || this.opacity < 0.1) this.direction *= -1;
+        if (this.x < 0) this.x = width; if (this.x > width) this.x = 0;
+        if (this.y < 0) this.y = height; if (this.y > height) this.y = 0;
+      }
+      draw() {
+        ctx.shadowBlur = this.size > 1.8 ? 12 : 0;
+        ctx.shadowColor = 'rgba(255,215,0,0.7)';
+        ctx.fillStyle = 'rgba(255,215,0,' + this.opacity + ')';
+        ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    function initParticles() {
+      particles = [];
+      const count = Math.min(140, (width * height) / 7000);
+      for (let i = 0; i < count; i++) particles.push(new Particle());
+    }
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      const grad = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, width);
+      grad.addColorStop(0, '#0b0b0b'); grad.addColorStop(1, '#000000');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, width, height);
+      particles.forEach((p) => { p.update(); p.draw(); });
+      requestAnimationFrame(animate);
+    }
+    window.addEventListener('resize', () => { resizeCanvas(); initParticles(); });
+    resizeCanvas(); initParticles(); animate();
+  </script>
+</body>
+</html>
