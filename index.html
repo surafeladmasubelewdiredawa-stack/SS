@@ -410,9 +410,9 @@
       });
     }
 
-    function renderFooter() {
-      footerText.textContent = state.title;
-      document.title = state.title;
+    let renderedFooterKey = '';
+
+    function buildFooterControls() {
       controlsWrapper.innerHTML = '';
       const nav = document.createElement('nav');
       if (state.navMode === 'numbers') {
@@ -420,10 +420,8 @@
         state.slides.forEach((_, idx) => {
           const b = document.createElement('button');
           b.type = 'button';
-          const isMarked = Array.isArray(state.markedSlides) && state.markedSlides.includes(idx);
-          const isCurrent = idx === currentIndex;
-          b.className = 'circle-page-btn' + (isMarked ? ' active' : '') + (isCurrent ? ' current' : '');
-          b.setAttribute('aria-pressed', String(isMarked));
+          b.className = 'circle-page-btn';
+          b.dataset.idx = String(idx);
           b.textContent = String(idx + 1);
           b.onclick = (e) => {
             e.stopPropagation();
@@ -445,19 +443,46 @@
         nav.className = 'controls';
         const cur = document.createElement('span');
         cur.className = 'page-num';
-        cur.textContent = String(currentIndex + 1);
+        cur.id = 'current-page';
         const pc = document.createElement('div');
         pc.className = 'progress-container';
         const pb = document.createElement('div');
         pb.className = 'progress-bar';
-        pb.style.width = (((currentIndex + 1) / state.slides.length) * 100) + '%';
+        pb.id = 'progress-bar';
         pc.appendChild(pb);
         const tot = document.createElement('span');
         tot.className = 'page-num';
-        tot.textContent = String(state.slides.length);
+        tot.id = 'total-pages';
         nav.append(cur, pc, tot);
       }
       controlsWrapper.appendChild(nav);
+      renderedFooterKey = state.navMode + ':' + state.slides.length;
+    }
+
+    function renderFooter() {
+      footerText.textContent = state.title;
+      document.title = state.title;
+      const key = state.navMode + ':' + state.slides.length;
+      if (renderedFooterKey !== key) {
+        buildFooterControls();
+      }
+      if (state.navMode === 'numbers') {
+        const btns = controlsWrapper.querySelectorAll('.circle-page-btn');
+        btns.forEach((b, idx) => {
+          const isMarked = Array.isArray(state.markedSlides) && state.markedSlides.includes(idx);
+          const isCurrent = idx === currentIndex;
+          b.classList.toggle('active', isMarked);
+          b.classList.toggle('current', isCurrent);
+          b.setAttribute('aria-pressed', String(isMarked));
+        });
+      } else {
+        const cur = document.getElementById('current-page');
+        const tot = document.getElementById('total-pages');
+        const pb = document.getElementById('progress-bar');
+        if (cur) cur.textContent = String(currentIndex + 1);
+        if (tot) tot.textContent = String(state.slides.length);
+        if (pb) pb.style.width = (((currentIndex + 1) / state.slides.length) * 100) + '%';
+      }
     }
 
     function updateModeBtn() {
