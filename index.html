@@ -85,6 +85,7 @@
       border-left: 3px solid #FFD700; border-right: 3px solid #FFD700;
       text-shadow: 0 0 10px #FFD700; text-transform: uppercase;
       margin-bottom: 2rem; display: inline-block; letter-spacing: 1px;
+      white-space: pre-line;
     }
     p {
       margin: 0.6rem 0; line-height: 1.4; color: #FFD700; font-weight: 700;
@@ -307,8 +308,8 @@
 
         <div class="global-label">Footer Name (Applies to all pages):</div>
         <input type="text" class="edit-input" id="footer-input" placeholder="Footer Title">
-        <div class="global-label">Slide Title:</div>
-        <input type="text" class="edit-input" id="title-input" placeholder="Slide Title">
+        <div class="global-label" style="display:flex;align-items:center;justify-content:space-between;"><span>Slide Title:</span><button type="button" class="btn btn-save" id="save-title-btn" style="padding:0.22rem 0.75rem;font-size:0.65rem;">Save</button></div>
+        <textarea class="edit-input" id="title-input" rows="2" placeholder="Slide Title" style="min-height:60px;resize:vertical;"></textarea>
 
         <div class="size-control-wrapper">
           <div class="size-control">
@@ -364,7 +365,7 @@
           </div>
         </div>
 
-        <div class="global-label">Slide Paragraphs:</div>
+        <div class="global-label" style="display:flex;align-items:center;justify-content:space-between;"><span>Slide Paragraphs:</span><button type="button" class="btn btn-save" id="save-lines-btn" style="padding:0.22rem 0.75rem;font-size:0.65rem;">Save</button></div>
         <textarea class="edit-input edit-textarea" id="lines-input" placeholder="One line per paragraph"></textarea>
 
         <div class="images-section">
@@ -435,7 +436,7 @@
     </footer>
   </main>
 
-  <script id="initial-state" type="application/json">{"title":"⚡ Thomas Edison","slides":[{"title":"Legacy","lines":["1,093 Patents","Holder of Light","Died 1931"],"images":[]}],"titleSize":2.5,"textSize":2.8,"footerSize":0.9,"imageSize":28,"titleBold":true,"titleUnderline":false,"textBold":true,"textUnderline":false,"footerBold":true,"footerUnderline":false,"navMode":"slider","circleMode":"manual","markedSlides":[]}</script>
+  <script id="initial-state" type="application/json">{"title":"⚡ Thomas Edison","slides":[{"title":"Legacy","lines":["1,093 Patents","Holder of Light","b","Died 1931"],"images":[]}],"titleSize":2.5,"textSize":2.8,"footerSize":0.9,"imageSize":28,"titleBold":true,"titleUnderline":false,"textBold":true,"textUnderline":false,"footerBold":true,"footerUnderline":false,"navMode":"slider","circleMode":"manual","markedSlides":[]}</script>
   <script>
     const STORAGE_KEY = 'presentationState';
     const DB_NAME = 'edisonslides-db';
@@ -653,7 +654,7 @@
         }
         (slide.lines || []).forEach((line) => {
           const p = document.createElement('p');
-          p.textContent = line;
+          p.textContent = line === '' ? '\u00A0' : line;
           p.style.fontSize = (slide.textSize !== undefined ? slide.textSize : state.textSize) + 'rem';
           p.style.fontWeight = (slide.textBold !== undefined ? slide.textBold : state.textBold) ? '700' : '400';
           p.style.textDecoration = (slide.textUnderline !== undefined ? slide.textUnderline : state.textUnderline) ? 'underline' : 'none';
@@ -943,7 +944,7 @@
         const spd = (slide.textUnderline !== undefined ? slide.textUnderline : state.textUnderline) ? 'underline' : 'none';
         const sps = slide.textSize !== undefined ? slide.textSize : state.textSize;
         const titleH = slide.title ? '<h3 style="font-size:' + sts + 'rem;font-weight:' + stw + ';text-decoration:' + std + ';text-underline-offset:4px;">' + escapeHtml(slide.title) + '</h3>' : '';
-        const linesH = (slide.lines || []).map((l) => '<p style="font-size:' + sps + 'rem;font-weight:' + spw + ';text-decoration:' + spd + ';text-underline-offset:4px;">' + escapeHtml(l) + '</p>').join('');
+        const linesH = (slide.lines || []).map((l) => '<p style="font-size:' + sps + 'rem;font-weight:' + spw + ';text-decoration:' + spd + ';text-underline-offset:4px;">' + (l === '' ? '&nbsp;' : escapeHtml(l)) + '</p>').join('');
         const imgs = Array.isArray(slide.images) ? slide.images : [];
         const iox = slide.imageOffsetX || 0;
         const ioy = slide.imageOffsetY || 0;
@@ -966,7 +967,7 @@
         '.slide-wrapper{position:relative;width:95vw;height:85vh;max-width:1200px;display:flex;flex-direction:column;justify-content:center;align-items:center;pointer-events:none;margin-bottom:10px;}' +
         '.slide{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100%;height:100%;opacity:0;visibility:hidden;transition:opacity 0.6s ease,visibility 0.6s ease;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;}.slide.active{opacity:1;visibility:visible;z-index:2;}' +
         '.slide-content{padding:1.5rem 2rem;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;}.display-content{width:100%;display:flex;flex-direction:column;align-items:center;}' +
-        'h3{font-weight:900;color:#fff;padding:0.5rem 1.2rem;border-left:3px solid #FFD700;border-right:3px solid #FFD700;text-shadow:0 0 10px #FFD700;text-transform:uppercase;margin-bottom:2rem;display:inline-block;letter-spacing:1px;}' +
+        'h3{font-weight:900;color:#fff;padding:0.5rem 1.2rem;border-left:3px solid #FFD700;border-right:3px solid #FFD700;text-shadow:0 0 10px #FFD700;text-transform:uppercase;margin-bottom:2rem;display:inline-block;letter-spacing:1px;white-space:pre-line;}' +
         'p{margin:0.6rem 0;line-height:1.4;color:#FFD700;font-weight:700;text-shadow:0 0 8px rgba(0,0,0,0.9),0 0 12px rgba(255,215,0,0.3);opacity:0;transform:translateY(20px);transition:opacity 0.5s ease,transform 0.5s ease;}.slide.active p{opacity:1;transform:translateY(0);}' +
         '.slide-images{margin-top:1.2rem;width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0.85rem;opacity:0;transform:translateY(20px);transition:opacity 0.5s ease,transform 0.5s ease;}.slide.active .slide-images{opacity:1;transform:translateY(0);}' +
         '.slide-images img{max-width:30%;object-fit:contain;border-radius:10px;border:none;background:transparent;box-shadow:none;}.slide-images.single img{max-width:85%;}' +
@@ -1111,9 +1112,11 @@
       state.textUnderline = textUnderlineDraft;
       state.footerBold = footerBoldDraft;
       state.footerUnderline = footerUnderlineDraft;
+      const parsedLines = linesInput.value.split('\n').map((l) => l.trim());
+      while (parsedLines.length > 0 && parsedLines[parsedLines.length - 1] === '') parsedLines.pop();
       const nextSlide = {
         title: titleInput.value.trim(),
-        lines: linesInput.value.split('\n').map((l) => l.trim()).filter(Boolean),
+        lines: parsedLines,
         images: [...imagesDraft]
       };
       if (pageTitleSizeOv !== null) {
@@ -1134,11 +1137,14 @@
       saveState();
     }
 
-    document.getElementById('save-btn').onclick = () => {
+    function handleSaveAction() {
       saveCurrentDraft();
       isEditing = false;
       syncUI();
-    };
+    }
+    document.getElementById('save-btn').onclick = handleSaveAction;
+    document.getElementById('save-title-btn').onclick = handleSaveAction;
+    document.getElementById('save-lines-btn').onclick = handleSaveAction;
 
     editPrevBtn.onclick = () => {
       if (currentIndex <= 0) return;
