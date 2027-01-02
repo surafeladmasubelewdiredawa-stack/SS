@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>⚡ Thomas Edison</title>
+  <title>⚡ Thomas Edisonhhh</title>
   <meta name="theme-color" content="#0a0a0a">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="⚡ Thomas Edison">
+  <meta name="apple-mobile-web-app-title" content="⚡ Thomas Edisonhhh">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="icon" type="image/png" href="./icon-192.png">
@@ -188,6 +188,10 @@
     .btn-save:hover { background: #fff; box-shadow: 0 0 15px #FFD700; }
     .btn-mode { background: #1f1f1f; color: #FFD700; border-color: rgba(255,215,0,0.6); }
     .btn-mode.active { background: rgba(255,215,0,0.25); border-color: #FFD700; box-shadow: 0 0 12px rgba(255,215,0,0.35); }
+    .btn-nav { width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: #1f1f1f; color: #FFD700; border-color: rgba(255,215,0,0.55); font-size: 1.15rem; line-height: 1; }
+    .btn-nav:hover:not(:disabled) { background: rgba(255,215,0,0.2); border-color: #FFD700; }
+    .btn-nav:disabled { opacity: 0.35; cursor: not-allowed; }
+    .edit-page-badge { white-space: nowrap; border-radius: 4px; border: 1px solid rgba(255,215,0,0.35); background: rgba(255,215,0,0.1); padding: 0.18rem 0.48rem; font-family: sans-serif; font-size: 0.7rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0.5px; color: #FFD700; }
     .btn-cancel { background: transparent; color: #FFD700; border-color: rgba(255,215,0,0.5); }
     .btn-cancel:hover { background: rgba(255,215,0,0.1); border-color: #FFD700; }
     .btn-add-page, .btn-add-img { background: rgba(255,215,0,0.15); color: #FFD700; border-color: rgba(255,215,0,0.5); }
@@ -269,6 +273,7 @@
         <div class="edit-header">
           <span class="edit-header-title">Edit Slide</span>
           <div class="btn-group">
+            <span class="edit-page-badge" id="edit-page-badge">0 / 0</span>
             <button type="button" class="btn btn-delete" id="clear-data-btn">Clear Data</button>
             <button type="button" class="btn btn-confirm-del" id="confirm-clear-btn" style="display:none;">Yes</button>
             <button type="button" class="btn btn-cancel" id="cancel-clear-btn" style="display:none;">No</button>
@@ -348,6 +353,8 @@
           </div>
           <div class="btn-group">
             <button type="button" class="btn btn-mode" id="mode-toggle-btn">① 123</button>
+            <button type="button" class="btn btn-nav" id="edit-prev-btn" title="Previous slide" aria-label="Previous slide">&#8249;</button>
+            <button type="button" class="btn btn-nav" id="edit-next-btn" title="Next slide" aria-label="Next slide">&#8250;</button>
             <button type="button" class="btn btn-save" id="save-btn">Save</button>
           </div>
         </div>
@@ -360,7 +367,7 @@
     </footer>
   </main>
 
-  <script id="initial-state" type="application/json">{"title":"⚡ Thomas Edison","slides":[{"title":"Thomas Edison","lines":["1847 – 1931","Milan, Ohio","Inventor \u0026 Innovator"],"images":[]},{"title":"Key Inventions","lines":["• Light Bulb (1879)","• Phonograph (1877)","• Motion Picture Camera","• Electric Power Distribution"],"images":[]},{"title":"Menlo Park","lines":["The First Industrial Lab","Innovation \u0026 Teamwork","New Jersey, USA"],"images":[]},{"title":"Famous Quotes","lines":["• 'Genius is 1% inspiration…'","• 'I have not failed…'","• 'Just found 10,000 ways…'"],"images":[]},{"title":"Legacy","lines":["1,093 Patents","Holder of Light","Died 1931"],"images":[]}],"titleSize":2.5,"textSize":2.8,"footerSize":0.9,"imageSize":28,"titleBold":true,"titleUnderline":false,"textBold":true,"textUnderline":false,"footerBold":true,"footerUnderline":false,"navMode":"numbers","circleMode":"manual","markedSlides":[]}</script>
+  <script id="initial-state" type="application/json">{"title":"⚡ Thomas Edisonhhh","slides":[{"title":"Thomas Edison","lines":["1847 – 1931","Milan, Ohio","Inventor \u0026 Innovator"],"images":[]},{"title":"New Slide","lines":["Click edit to modify555","Add your content here"],"images":[]},{"title":"Key Inventions","lines":["• Light Bulb (1879)","• Phonograph (1877)","• Motion Picture Camera","• Electric Power Distribution"],"images":[]},{"title":"New Slide","lines":["Click edit to modify","Add your content here"],"images":[]},{"title":"New Slide","lines":["Click edit to modify","Add your content here"],"images":[]},{"title":"Menlo Parkbbb","lines":["The First Industrial Lab","Innovation \u0026 Teamwork","New Jersey, USA"],"images":[]},{"title":"Famous Quotes","lines":["• 'Genius is 1% inspiration…'","• 'I have not failed…'","• 'Just found 10,000 ways…'"],"images":[]},{"title":"Legacy","lines":["1,093 Patents","Holder of Light","Died 1931"],"images":[]},{"title":"New Slide","lines":["Click edit to modify","Add your content here"],"images":[]},{"title":"New Slide","lines":["Click edit to modify","Add your content here"],"images":[]},{"title":"New Slide","lines":["Click edit to modify","Add your content here"],"images":[]},{"title":"New Slide","lines":["Click edit to modify","Add your content here"],"images":[]},{"title":"New Slide","lines":["Click edit to modify","Add your content here"],"images":[]}],"titleSize":2.5,"textSize":2.8,"footerSize":0.9,"imageSize":28,"titleBold":true,"titleUnderline":false,"textBold":true,"textUnderline":false,"footerBold":true,"footerUnderline":false,"navMode":"slider","circleMode":"manual","markedSlides":[1,2,3,4,5,6,7]}</script>
   <script>
     const STORAGE_KEY = 'presentationState';
     const DB_NAME = 'edisonslides-db';
@@ -453,6 +460,9 @@
     const footerText = document.getElementById('footer-text');
     const controlsWrapper = document.getElementById('controls-wrapper');
     const modeToggleBtn = document.getElementById('mode-toggle-btn');
+    const editPrevBtn = document.getElementById('edit-prev-btn');
+    const editNextBtn = document.getElementById('edit-next-btn');
+    const editPageBadge = document.getElementById('edit-page-badge');
     const noticeToast = document.getElementById('notice-toast');
     const footerInput = document.getElementById('footer-input');
     const titleInput = document.getElementById('title-input');
@@ -725,6 +735,9 @@
       imagesDraft = Array.isArray(s.images) ? [...s.images] : [];
       renderThumbnails();
       resetConfirms();
+      editPrevBtn.disabled = currentIndex <= 0;
+      editNextBtn.disabled = currentIndex >= state.slides.length - 1;
+      editPageBadge.textContent = state.slides.length > 1 ? currentIndex + ' / ' + (state.slides.length - 1) : '1 / 1';
       isEditing = true;
       updateSlideUI();
     }
@@ -780,6 +793,7 @@
         : '<nav class="controls"><span class="page-num" id="current-page">1</span><div class="progress-container"><div class="progress-bar" id="progress-bar"></div></div><span class="page-num">' + totalContent + '</span></nav>';
       const markedJson = JSON.stringify(state.markedSlides.filter((i) => i >= 1 && i < state.slides.length));
       const cmJson = '"manual"';
+      const nmJson = JSON.stringify(state.navMode === 'numbers' ? 'numbers' : 'slider');
       const out = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>' + escapeHtml(state.title) + '</title><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700;900&display=swap" rel="stylesheet"><style>' +
         '*{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;}body{background:#0a0a0a;color:#FFD700;font-family:\'Noto Sans Ethiopic\',sans-serif;height:100vh;width:100vw;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;}' +
         '#bg-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;}.presentation-container{position:relative;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:10;padding-bottom:60px;}' +
@@ -798,10 +812,10 @@
         '.page-num{font-family:sans-serif;font-size:0.95rem;color:#FFD700;font-weight:700;min-width:22px;text-align:center;}.progress-container{width:120px;height:4px;background:rgba(255,255,255,0.15);border-radius:4px;overflow:hidden;}.progress-bar{height:100%;background:#FFD700;width:0%;transition:width 0.3s ease;box-shadow:0 0 10px #FFD700;}' +
         '@media(max-width:768px){.slide-images img{max-width:45%;}.slide-images.single img{max-width:90%;}.footer-recovered{height:54px;padding:0 12px;}.progress-container{width:80px;}}</style></head><body><canvas id="bg-canvas"></canvas><main class="presentation-container" id="main-container"><div class="slide-wrapper">' +
         slidesHTML + '</div><div class="footer-recovered"><div class="footer-info" style="font-size:' + state.footerSize + 'rem;font-weight:' + fw + ';text-decoration:' + fd + ';text-underline-offset:4px;">' + escapeHtml(state.title) + '</div><div class="controls-wrapper" id="controls-wrapper">' + navH + '</div></div></main>' +
-        '<scr' + 'ipt>const slides=document.querySelectorAll(".slide"),tc=Math.max(0,slides.length-1),fb=document.querySelector(".footer-recovered"),cw=document.getElementById("controls-wrapper"),cm=' + cmJson + ';let pb=document.getElementById("progress-bar"),cp=document.getElementById("current-page"),cbs=document.querySelectorAll(".circle-page-btn"),cur=0,rev=false,lt=0,ch=[],mk=' + markedJson + ';' +
+        '<scr' + 'ipt>const slides=document.querySelectorAll(".slide"),tc=Math.max(0,slides.length-1),fb=document.querySelector(".footer-recovered"),cw=document.getElementById("controls-wrapper"),cm=' + cmJson + ',nm=' + nmJson + ';let pb=document.getElementById("progress-bar"),cp=document.getElementById("current-page"),cbs=document.querySelectorAll(".circle-page-btn"),cur=0,rev=false,lt=0,ch=[],mk=' + markedJson + ';' +
         'function upd(){slides.forEach((s,i)=>s.classList.toggle("active",i===cur));const sh=(cur>0||rev)&&tc>0;cw.classList.toggle("visible",sh);if(cp)cp.textContent=cur>0?String(cur):"1";if(pb)pb.style.width=(cur>0?(cur/tc)*100:0)+"%";cbs.forEach(b=>{const idx=parseInt(b.dataset.index,10);b.classList.toggle("active",cm==="manual"?mk.includes(idx):idx<=cur);});}' +
         'function bcb(){cbs=document.querySelectorAll(".circle-page-btn");cbs.forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const i=parseInt(b.dataset.index,10);if(cm==="manual"){const p=mk.indexOf(i);if(p>=0){mk.splice(p,1);if(i===cur){let bk;while(ch.length){const c=ch.pop();if(c!==i&&c>=0&&c<slides.length){bk=c;break;}}if(bk===undefined&&mk.length)bk=mk[mk.length-1];if(bk!==undefined){if(bk===0)rev=false;cur=bk;}}}else{if(cur!==i)ch.push(cur);mk.push(i);cur=i;}upd();return;}cur=i;upd();}));}' +
-        'function rvn(){rev=true;if(!cbs.length&&tc>0){const n=document.createElement("nav");n.className="controls controls-circles";for(let i=0;i<tc;i++){const b=document.createElement("button");b.type="button";b.className="circle-page-btn";b.dataset.index=String(i+1);b.textContent=String(i+1);n.appendChild(b);}cw.innerHTML="";cw.appendChild(n);pb=null;cp=null;bcb();}upd();}' +
+        'function rvn(){if(nm!=="numbers")return;rev=true;upd();}' +
         'if(fb){fb.addEventListener("dblclick",e=>{if(e.target.closest("button"))return;lt=0;rvn();});fb.addEventListener("click",e=>{if(e.target.closest("button"))return;const n=Date.now();if(n-lt<350){lt=0;rvn();}else lt=n;});}' +
         'bcb();' +
         'function nx(){if(cur<slides.length-1){const lv=cur;cur++;if(cm==="manual"){if(ch[ch.length-1]!==lv)ch.push(lv);if(cur>=1&&!mk.includes(cur))mk.push(cur);}upd();}}' +
@@ -861,7 +875,7 @@
       renderFooter();
     };
 
-    document.getElementById('save-btn').onclick = () => {
+    function saveCurrentDraft() {
       userEdited = true;
       state.title = footerInput.value.trim() || '⚡ Presentation';
       state.titleSize = Math.max(0.5, Math.min(10, parseFloat(titleSizeInput.value) || 2.5));
@@ -880,15 +894,38 @@
         images: [...imagesDraft]
       };
       saveState();
+    }
+
+    document.getElementById('save-btn').onclick = () => {
+      saveCurrentDraft();
       isEditing = false;
       syncUI();
     };
 
+    editPrevBtn.onclick = () => {
+      if (currentIndex <= 0) return;
+      saveCurrentDraft();
+      currentIndex--;
+      renderSlides();
+      openEdit();
+    };
+
+    editNextBtn.onclick = () => {
+      if (currentIndex >= state.slides.length - 1) return;
+      saveCurrentDraft();
+      currentIndex++;
+      renderSlides();
+      openEdit();
+    };
+
     document.getElementById('cancel-btn').onclick = () => { isEditing = false; resetConfirms(); updateSlideUI(); };
     document.getElementById('add-page-btn').onclick = () => {
-      userEdited = true;
-      state.slides.push({ title: 'New Slide', lines: ['Click edit to modify', 'Add your content here'], images: [] });
-      currentIndex = state.slides.length - 1;
+      saveCurrentDraft();
+      const insertIndex = currentIndex + 1;
+      state.slides.splice(insertIndex, 0, { title: 'New Slide', lines: ['Click edit to modify', 'Add your content here'], images: [] });
+      state.markedSlides = state.markedSlides.map((i) => (i >= insertIndex ? i + 1 : i));
+      circleHistory = circleHistory.map((i) => (i >= insertIndex ? i + 1 : i));
+      currentIndex = insertIndex;
       saveState();
       renderSlides();
       openEdit();
@@ -945,13 +982,8 @@
     }
 
     function revealFooterNumbers() {
+      if (state.navMode !== 'numbers') return;
       footerNumbersRevealed = true;
-      if (state.navMode !== 'numbers') {
-        userEdited = true;
-        state.navMode = 'numbers';
-        saveState();
-      }
-      updateModeBtn();
       renderFooter();
     }
 
