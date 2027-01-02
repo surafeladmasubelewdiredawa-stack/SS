@@ -347,7 +347,6 @@
             <button type="button" class="btn btn-cancel" id="cancel-btn">Cancel</button>
           </div>
           <div class="btn-group">
-            <button type="button" class="btn btn-mode" id="pin-mode-btn" title="Toggle Keep Gold mode for numbered circles">Pin</button>
             <button type="button" class="btn btn-mode" id="mode-toggle-btn">① 123</button>
             <button type="button" class="btn btn-save" id="save-btn">Save</button>
           </div>
@@ -361,7 +360,7 @@
     </footer>
   </main>
 
-  <script id="initial-state" type="application/json">{"title":"⚡ Thomas Edison","slides":[{"title":"Thomas Edison","lines":["1847 – 1931","Milan, Ohio","Inventor \u0026 Innovator"],"images":[]},{"title":"Key Inventions","lines":["• Light Bulb (1879)","• Phonograph (1877)","• Motion Picture Camera","• Electric Power Distribution"],"images":[]},{"title":"Menlo Park","lines":["The First Industrial Lab","Innovation \u0026 Teamwork","New Jersey, USA"],"images":[]},{"title":"Famous Quotes","lines":["• 'Genius is 1% inspiration…'","• 'I have not failed…'","• 'Just found 10,000 ways…'"],"images":[]},{"title":"Legacy","lines":["1,093 Patents","Holder of Light","Died 1931"],"images":[]}],"titleSize":2.5,"textSize":2.8,"footerSize":0.9,"imageSize":28,"titleBold":true,"titleUnderline":false,"textBold":true,"textUnderline":false,"footerBold":true,"footerUnderline":false,"navMode":"numbers","circleMode":"manual","markedSlides":[1]}</script>
+  <script id="initial-state" type="application/json">{"title":"⚡ Thomas Edison","slides":[{"title":"Thomas Edison","lines":["1847 – 1931","Milan, Ohio","Inventor \u0026 Innovator"],"images":[]},{"title":"Key Inventions","lines":["• Light Bulb (1879)","• Phonograph (1877)","• Motion Picture Camera","• Electric Power Distribution"],"images":[]},{"title":"Menlo Park","lines":["The First Industrial Lab","Innovation \u0026 Teamwork","New Jersey, USA"],"images":[]},{"title":"Famous Quotes","lines":["• 'Genius is 1% inspiration…'","• 'I have not failed…'","• 'Just found 10,000 ways…'"],"images":[]},{"title":"Legacy","lines":["1,093 Patents","Holder of Light","Died 1931"],"images":[]}],"titleSize":2.5,"textSize":2.8,"footerSize":0.9,"imageSize":28,"titleBold":true,"titleUnderline":false,"textBold":true,"textUnderline":false,"footerBold":true,"footerUnderline":false,"navMode":"numbers","circleMode":"manual","markedSlides":[]}</script>
   <script>
     const STORAGE_KEY = 'presentationState';
     const DB_NAME = 'edisonslides-db';
@@ -393,7 +392,7 @@
         footerBold: typeof raw.footerBold === 'boolean' ? raw.footerBold : true,
         footerUnderline: typeof raw.footerUnderline === 'boolean' ? raw.footerUnderline : false,
         navMode: raw.navMode === 'numbers' ? 'numbers' : 'slider',
-        circleMode: raw.circleMode === 'progress' ? 'progress' : 'manual',
+        circleMode: 'manual',
         markedSlides: marked
       };
     }
@@ -433,6 +432,8 @@
     } catch {}
 
     let currentIndex = 0;
+    let footerNumbersRevealed = false;
+    let lastFooterTap = 0;
     let circleHistory = [];
     let isEditing = false;
     let imagesDraft = [];
@@ -448,10 +449,10 @@
     const slidesMount = document.getElementById('slides-mount');
     const iconsContainer = document.getElementById('icons-container');
     const editForm = document.getElementById('edit-form');
+    const footerBar = document.getElementById('footer-bar');
     const footerText = document.getElementById('footer-text');
     const controlsWrapper = document.getElementById('controls-wrapper');
     const modeToggleBtn = document.getElementById('mode-toggle-btn');
-    const pinModeBtn = document.getElementById('pin-mode-btn');
     const noticeToast = document.getElementById('notice-toast');
     const footerInput = document.getElementById('footer-input');
     const titleInput = document.getElementById('title-input');
@@ -580,7 +581,10 @@
                     if (c !== slideIdx && c >= 0 && c < state.slides.length) { back = c; break; }
                   }
                   if (back === undefined && state.markedSlides.length > 0) back = state.markedSlides[state.markedSlides.length - 1];
-                  if (back !== undefined) currentIndex = back;
+                  if (back !== undefined) {
+                    if (back === 0) footerNumbersRevealed = false;
+                    currentIndex = back;
+                  }
                 }
               } else {
                 if (currentIndex !== slideIdx) circleHistory.push(currentIndex);
@@ -619,7 +623,7 @@
       footerText.style.textUnderlineOffset = '4px';
       document.title = state.title;
       const totalContent = Math.max(0, state.slides.length - 1);
-      const showControls = currentIndex > 0 && totalContent > 0;
+      const showControls = (currentIndex > 0 || (footerNumbersRevealed && state.navMode === 'numbers')) && totalContent > 0;
       controlsWrapper.classList.toggle('visible', showControls);
       const key = state.navMode + ':' + state.slides.length;
       if (renderedFooterKey !== key) buildFooterControls();
@@ -652,9 +656,6 @@
         modeToggleBtn.textContent = '① 123';
         modeToggleBtn.classList.remove('active');
       }
-      const isPin = state.circleMode === 'manual';
-      pinModeBtn.classList.toggle('active', isPin);
-      pinModeBtn.setAttribute('aria-pressed', String(isPin));
     }
 
     function renderThumbnails() {
@@ -778,7 +779,7 @@
           }).join('') + '</nav>'
         : '<nav class="controls"><span class="page-num" id="current-page">1</span><div class="progress-container"><div class="progress-bar" id="progress-bar"></div></div><span class="page-num">' + totalContent + '</span></nav>';
       const markedJson = JSON.stringify(state.markedSlides.filter((i) => i >= 1 && i < state.slides.length));
-      const cmJson = JSON.stringify(state.circleMode === 'progress' ? 'progress' : 'manual');
+      const cmJson = '"manual"';
       const out = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>' + escapeHtml(state.title) + '</title><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700;900&display=swap" rel="stylesheet"><style>' +
         '*{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;}body{background:#0a0a0a;color:#FFD700;font-family:\'Noto Sans Ethiopic\',sans-serif;height:100vh;width:100vw;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;}' +
         '#bg-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;}.presentation-container{position:relative;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:10;padding-bottom:60px;}' +
@@ -797,11 +798,14 @@
         '.page-num{font-family:sans-serif;font-size:0.95rem;color:#FFD700;font-weight:700;min-width:22px;text-align:center;}.progress-container{width:120px;height:4px;background:rgba(255,255,255,0.15);border-radius:4px;overflow:hidden;}.progress-bar{height:100%;background:#FFD700;width:0%;transition:width 0.3s ease;box-shadow:0 0 10px #FFD700;}' +
         '@media(max-width:768px){.slide-images img{max-width:45%;}.slide-images.single img{max-width:90%;}.footer-recovered{height:54px;padding:0 12px;}.progress-container{width:80px;}}</style></head><body><canvas id="bg-canvas"></canvas><main class="presentation-container" id="main-container"><div class="slide-wrapper">' +
         slidesHTML + '</div><div class="footer-recovered"><div class="footer-info" style="font-size:' + state.footerSize + 'rem;font-weight:' + fw + ';text-decoration:' + fd + ';text-underline-offset:4px;">' + escapeHtml(state.title) + '</div><div class="controls-wrapper" id="controls-wrapper">' + navH + '</div></div></main>' +
-        '<scr' + 'ipt>const slides=document.querySelectorAll(".slide"),tc=Math.max(0,slides.length-1),cw=document.getElementById("controls-wrapper"),pb=document.getElementById("progress-bar"),cp=document.getElementById("current-page"),cbs=document.querySelectorAll(".circle-page-btn"),cm=' + cmJson + ';let cur=0,ch=[],mk=' + markedJson + ';' +
-        'function upd(){slides.forEach((s,i)=>s.classList.toggle("active",i===cur));const sh=cur>0&&tc>0;cw.classList.toggle("visible",sh);if(cp)cp.textContent=sh?String(cur):"1";if(pb)pb.style.width=(sh?(cur/tc)*100:0)+"%";cbs.forEach(b=>{const idx=parseInt(b.dataset.index,10);b.classList.toggle("active",cm==="manual"?mk.includes(idx):idx<=cur);});}' +
-        'cbs.forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const i=parseInt(b.dataset.index,10);if(cm==="manual"){const p=mk.indexOf(i);if(p>=0){mk.splice(p,1);if(i===cur){let bk;while(ch.length){const c=ch.pop();if(c!==i&&c>=0&&c<slides.length){bk=c;break;}}if(bk===undefined&&mk.length)bk=mk[mk.length-1];if(bk!==undefined)cur=bk;}}else{if(cur!==i)ch.push(cur);mk.push(i);cur=i;}upd();return;}cur=i;upd();}));' +
+        '<scr' + 'ipt>const slides=document.querySelectorAll(".slide"),tc=Math.max(0,slides.length-1),fb=document.querySelector(".footer-recovered"),cw=document.getElementById("controls-wrapper"),cm=' + cmJson + ';let pb=document.getElementById("progress-bar"),cp=document.getElementById("current-page"),cbs=document.querySelectorAll(".circle-page-btn"),cur=0,rev=false,lt=0,ch=[],mk=' + markedJson + ';' +
+        'function upd(){slides.forEach((s,i)=>s.classList.toggle("active",i===cur));const sh=(cur>0||rev)&&tc>0;cw.classList.toggle("visible",sh);if(cp)cp.textContent=cur>0?String(cur):"1";if(pb)pb.style.width=(cur>0?(cur/tc)*100:0)+"%";cbs.forEach(b=>{const idx=parseInt(b.dataset.index,10);b.classList.toggle("active",cm==="manual"?mk.includes(idx):idx<=cur);});}' +
+        'function bcb(){cbs=document.querySelectorAll(".circle-page-btn");cbs.forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const i=parseInt(b.dataset.index,10);if(cm==="manual"){const p=mk.indexOf(i);if(p>=0){mk.splice(p,1);if(i===cur){let bk;while(ch.length){const c=ch.pop();if(c!==i&&c>=0&&c<slides.length){bk=c;break;}}if(bk===undefined&&mk.length)bk=mk[mk.length-1];if(bk!==undefined){if(bk===0)rev=false;cur=bk;}}}else{if(cur!==i)ch.push(cur);mk.push(i);cur=i;}upd();return;}cur=i;upd();}));}' +
+        'function rvn(){rev=true;if(!cbs.length&&tc>0){const n=document.createElement("nav");n.className="controls controls-circles";for(let i=0;i<tc;i++){const b=document.createElement("button");b.type="button";b.className="circle-page-btn";b.dataset.index=String(i+1);b.textContent=String(i+1);n.appendChild(b);}cw.innerHTML="";cw.appendChild(n);pb=null;cp=null;bcb();}upd();}' +
+        'if(fb){fb.addEventListener("dblclick",e=>{if(e.target.closest("button"))return;lt=0;rvn();});fb.addEventListener("click",e=>{if(e.target.closest("button"))return;const n=Date.now();if(n-lt<350){lt=0;rvn();}else lt=n;});}' +
+        'bcb();' +
         'function nx(){if(cur<slides.length-1){const lv=cur;cur++;if(cm==="manual"){if(ch[ch.length-1]!==lv)ch.push(lv);if(cur>=1&&!mk.includes(cur))mk.push(cur);}upd();}}' +
-        'function pv(){if(cur>0){const lv=cur;cur--;if(cm==="manual"){if(ch[ch.length-1]===cur)ch.pop();const p=mk.indexOf(lv);if(p>=0)mk.splice(p,1);if(cur>=1&&!mk.includes(cur))mk.push(cur);}upd();}}' +
+        'function pv(){if(cur>0){const lv=cur;cur--;if(cur===0)rev=false;if(cm==="manual"){if(ch[ch.length-1]===cur)ch.pop();const p=mk.indexOf(lv);if(p>=0)mk.splice(p,1);if(cur>=1&&!mk.includes(cur))mk.push(cur);}upd();}}' +
         'document.getElementById("main-container").addEventListener("click",e=>{if(e.target.closest(".footer-recovered")||e.target.closest("button"))return;if(e.clientX<innerWidth*0.3)pv();else if(e.clientX>innerWidth*0.7)nx();});' +
         'document.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="n"||e.key==="N")nx();if(e.key==="ArrowLeft"||e.key==="p"||e.key==="P")pv();});upd();' +
         'const cv=document.getElementById("bg-canvas"),cx=cv.getContext("2d");let w,h,ps=[];function rs(){w=cv.width=innerWidth;h=cv.height=innerHeight;}class P{constructor(){this.r();}r(){this.x=Math.random()*w;this.y=Math.random()*h;this.s=Math.random()*2.2+0.4;this.sx=(Math.random()-0.5)*0.3;this.sy=(Math.random()-0.5)*0.3;this.o=Math.random()*0.5+0.15;this.t=Math.random()*0.025+0.005;this.d=1;}u(){this.x+=this.sx;this.y+=this.sy;this.o+=this.t*this.d;if(this.o>0.8||this.o<0.1)this.d*=-1;if(this.x<0)this.x=w;if(this.x>w)this.x=0;if(this.y<0)this.y=h;if(this.y>h)this.y=0;}dr(){cx.shadowBlur=this.s>1.8?12:0;cx.shadowColor="rgba(255,215,0,0.7)";cx.fillStyle="rgba(255,215,0,"+this.o+")";cx.beginPath();cx.arc(this.x,this.y,this.s,0,Math.PI*2);cx.fill();}}function ip(){ps=[];const n=Math.min(140,(w*h)/7000);for(let i=0;i<n;i++)ps.push(new P());}function an(){cx.clearRect(0,0,w,h);const g=cx.createRadialGradient(w/2,h/2,0,w/2,h/2,w);g.addColorStop(0,"#0b0b0b");g.addColorStop(1,"#000000");cx.fillStyle=g;cx.fillRect(0,0,w,h);ps.forEach(p=>{p.u();p.dr();});requestAnimationFrame(an);}addEventListener("resize",()=>{rs();ip();});rs();ip();an();</scr' + 'ipt></body></html>';
@@ -848,17 +852,10 @@
     footerBoldBtn.onclick = () => { footerBoldDraft = !footerBoldDraft; syncFmtBtns(); };
     footerUnderlineBtn.onclick = () => { footerUnderlineDraft = !footerUnderlineDraft; syncFmtBtns(); };
 
-    pinModeBtn.onclick = () => {
-      userEdited = true;
-      state.circleMode = state.circleMode === 'manual' ? 'progress' : 'manual';
-      saveState();
-      updateModeBtn();
-      renderFooter();
-    };
-
     modeToggleBtn.onclick = () => {
       userEdited = true;
       state.navMode = state.navMode === 'slider' ? 'numbers' : 'slider';
+      if (state.navMode === 'slider') footerNumbersRevealed = false;
       saveState();
       updateModeBtn();
       renderFooter();
@@ -922,6 +919,7 @@
       clearAllStorage();
       state = structuredClone(defaultState);
       circleHistory = [];
+      footerNumbersRevealed = false;
       currentIndex = 0;
       isEditing = false;
       resetConfirms();
@@ -946,10 +944,38 @@
       updateSlideUI();
     }
 
+    function revealFooterNumbers() {
+      footerNumbersRevealed = true;
+      if (state.navMode !== 'numbers') {
+        userEdited = true;
+        state.navMode = 'numbers';
+        saveState();
+      }
+      updateModeBtn();
+      renderFooter();
+    }
+
+    footerBar.ondblclick = (e) => {
+      if (e.target.closest('button')) return;
+      lastFooterTap = 0;
+      revealFooterNumbers();
+    };
+    footerBar.onclick = (e) => {
+      if (e.target.closest('button')) return;
+      const now = Date.now();
+      if (now - lastFooterTap < 350) {
+        lastFooterTap = 0;
+        revealFooterNumbers();
+      } else {
+        lastFooterTap = now;
+      }
+    };
+
     function goPrevSlide() {
       if (currentIndex <= 0) return;
       const leaving = currentIndex;
       currentIndex--;
+      if (currentIndex === 0) footerNumbersRevealed = false;
       if (state.circleMode === 'manual') {
         if (circleHistory[circleHistory.length - 1] === currentIndex) circleHistory.pop();
         userEdited = true;
