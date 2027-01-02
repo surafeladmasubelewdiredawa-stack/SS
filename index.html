@@ -108,12 +108,15 @@
     .slide-images.single img { max-width: 85%; }
     .edit-form {
       display: none; flex-direction: column; align-items: center;
-      width: 100%; max-width: 620px; background: rgba(20, 20, 20, 0.96);
-      padding: 1.5rem; border-radius: 12px; border: 1px solid rgba(255, 215, 0, 0.4);
-      box-shadow: 0 0 30px rgba(255, 215, 0, 0.15);
-      gap: 0.8rem; max-height: 82vh; overflow-y: auto; z-index: 25; user-select: text;
+      position: fixed; inset: 0; width: 100vw; height: 100vh; max-width: none; max-height: none;
+      background: #0f0f0f; padding: 1.25rem; border-radius: 0; border: none;
+      overflow-y: auto; z-index: 60; user-select: text; pointer-events: auto;
     }
     .edit-form.active { display: flex; }
+    .edit-form-inner {
+      width: 100%; max-width: 780px; display: flex; flex-direction: column; align-items: center;
+      gap: 0.85rem; margin: auto; padding-bottom: 1.5rem;
+    }
     .edit-header {
       width: 100%; display: flex; align-items: center; justify-content: space-between;
       border-bottom: 1px solid rgba(255,215,0,0.2); padding-bottom: 0.5rem;
@@ -270,6 +273,7 @@
       <div id="slides-mount"></div>
 
       <div class="edit-form" id="edit-form">
+        <div class="edit-form-inner">
         <div class="edit-header">
           <span class="edit-header-title">Edit Slide</span>
           <div class="btn-group">
@@ -358,16 +362,17 @@
             <button type="button" class="btn btn-save" id="save-btn">Save</button>
           </div>
         </div>
+        </div>
       </div>
     </div>
 
     <footer class="footer-recovered" id="footer-bar">
-      <div class="footer-info" id="footer-text"></div>
+      <div class="footer-info" id="footer-text" style="cursor:pointer;" title="Double-click to go to first slide"></div>
       <div class="controls-wrapper" id="controls-wrapper"></div>
     </footer>
   </main>
 
-  <script id="initial-state" type="application/json">{"title":"⚡ Thomas Edisonhhh","slides":[{"title":"Thomas Edison","lines":["1847 – 1931","Milan, Ohio","Inventor \u0026 Innovator"],"images":[]},{"title":"New Slide","lines":["Click edit to modify555","Add your content here"],"images":[]},{"title":"Key Inventions","lines":["• Light Bulb (1879)","• Phonograph (1877)","• Motion Picture Camera","• Electric Power Distribution"],"images":[]},{"title":"New Slide","lines":["Click edit to modify","Add your content here"],"images":[]},{"title":"New Slide","lines":["Click edit to modify","Add your content here"],"images":[]},{"title":"Menlo Parkbbb","lines":["The First Industrial Lab","Innovation \u0026 Teamwork","New Jersey, USA"],"images":[]},{"title":"Famous Quotes","lines":["• 'Genius is 1% inspiration…'","• 'I have not failed…'","• 'Just found 10,000 ways…'"],"images":[]},{"title":"Legacy","lines":["1,093 Patents","Holder of Light","Died 1931"],"images":[]},{"title":"New Slide","lines":["Click edit to modify","Add your content here"],"images":[]},{"title":"New Slide","lines":["Click edit to modify","Add your content here"],"images":[]},{"title":"New Slide","lines":["Click edit to modify","Add your content here"],"images":[]},{"title":"New Slide","lines":["Click edit to modify","Add your content here"],"images":[]},{"title":"New Slide","lines":["Click edit to modify","Add your content here"],"images":[]}],"titleSize":2.5,"textSize":2.8,"footerSize":0.9,"imageSize":28,"titleBold":true,"titleUnderline":false,"textBold":true,"textUnderline":false,"footerBold":true,"footerUnderline":false,"navMode":"slider","circleMode":"manual","markedSlides":[1,2,3,4,5,6,7]}</script>
+  <script id="initial-state" type="application/json">{"title":"⚡ Thomas Edisonhhh","slides":[{"title":"New Slide","lines":["Click edit to modify","Add your content here"],"images":[]},{"title":"","lines":[],"images":[]}],"titleSize":2.5,"textSize":2.8,"footerSize":0.9,"imageSize":28,"titleBold":true,"titleUnderline":false,"textBold":true,"textUnderline":false,"footerBold":true,"footerUnderline":false,"navMode":"numbers","circleMode":"manual","markedSlides":[]}</script>
   <script>
     const STORAGE_KEY = 'presentationState';
     const DB_NAME = 'edisonslides-db';
@@ -383,7 +388,7 @@
         images: Array.isArray(s.images) ? s.images.filter((img) => typeof img === 'string' && /^(data:image\/|https?:\/\/|\.\/|\/)/.test(img)) : []
       }));
       const marked = Array.isArray(raw.markedSlides)
-        ? Array.from(new Set(raw.markedSlides.filter((i) => typeof i === 'number' && i >= 1 && i < slides.length)))
+        ? Array.from(new Set(raw.markedSlides.filter((i) => typeof i === 'number' && i >= 1 && i < slides.length - 1)))
         : [];
       return {
         title: typeof raw.title === 'string' && raw.title.trim() ? raw.title : defaultState.title,
@@ -439,8 +444,9 @@
     } catch {}
 
     let currentIndex = 0;
-    let footerNumbersRevealed = false;
+    let footerNumbersOverride = null;
     let lastFooterTap = 0;
+    let lastTitleTap = 0;
     let circleHistory = [];
     let isEditing = false;
     let imagesDraft = [];
@@ -566,7 +572,7 @@
 
     function buildFooterControls() {
       controlsWrapper.innerHTML = '';
-      const totalContent = Math.max(0, state.slides.length - 1);
+      const totalContent = Math.max(0, state.slides.length - 2);
       const nav = document.createElement('nav');
       if (state.navMode === 'numbers') {
         nav.className = 'controls controls-circles';
@@ -592,7 +598,7 @@
                   }
                   if (back === undefined && state.markedSlides.length > 0) back = state.markedSlides[state.markedSlides.length - 1];
                   if (back !== undefined) {
-                    if (back === 0) footerNumbersRevealed = false;
+                    if (back === 0 || back === state.slides.length - 1) footerNumbersOverride = null;
                     currentIndex = back;
                   }
                 }
@@ -632,8 +638,10 @@
       footerText.style.textDecoration = state.footerUnderline ? 'underline' : 'none';
       footerText.style.textUnderlineOffset = '4px';
       document.title = state.title;
-      const totalContent = Math.max(0, state.slides.length - 1);
-      const showControls = (currentIndex > 0 || (footerNumbersRevealed && state.navMode === 'numbers')) && totalContent > 0;
+      const lastIdx = Math.max(0, state.slides.length - 1);
+      const totalContent = Math.max(0, state.slides.length - 2);
+      const isContent = currentIndex > 0 && currentIndex < lastIdx;
+      const showControls = totalContent > 0 && (state.navMode === 'numbers' && footerNumbersOverride !== null ? footerNumbersOverride : isContent);
       controlsWrapper.classList.toggle('visible', showControls);
       const key = state.navMode + ':' + state.slides.length;
       if (renderedFooterKey !== key) buildFooterControls();
@@ -652,9 +660,9 @@
         const cur = document.getElementById('current-page');
         const tot = document.getElementById('total-pages');
         const pb = document.getElementById('progress-bar');
-        if (cur) cur.textContent = showControls ? String(currentIndex) : '1';
+        if (cur) cur.textContent = isContent ? String(currentIndex) : '1';
         if (tot) tot.textContent = String(totalContent);
-        if (pb) pb.style.width = (showControls ? (currentIndex / totalContent) * 100 : 0) + '%';
+        if (pb) pb.style.width = (isContent && totalContent > 0 ? (currentIndex / totalContent) * 100 : 0) + '%';
       }
     }
 
@@ -771,7 +779,7 @@
 
     // Download presentation-only HTML (NO editor icons, NO form!)
     function downloadPresentationOnly() {
-      const totalContent = Math.max(0, state.slides.length - 1);
+      const totalContent = Math.max(0, state.slides.length - 2);
       const tw = state.titleBold ? '900' : '400';
       const td = state.titleUnderline ? 'underline' : 'none';
       const pw = state.textBold ? '700' : '400';
@@ -791,7 +799,7 @@
             return '<button type="button" class="circle-page-btn" data-index="' + idx + '">' + idx + '</button>';
           }).join('') + '</nav>'
         : '<nav class="controls"><span class="page-num" id="current-page">1</span><div class="progress-container"><div class="progress-bar" id="progress-bar"></div></div><span class="page-num">' + totalContent + '</span></nav>';
-      const markedJson = JSON.stringify(state.markedSlides.filter((i) => i >= 1 && i < state.slides.length));
+      const markedJson = JSON.stringify(state.markedSlides.filter((i) => i >= 1 && i < state.slides.length - 1));
       const cmJson = '"manual"';
       const nmJson = JSON.stringify(state.navMode === 'numbers' ? 'numbers' : 'slider');
       const out = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>' + escapeHtml(state.title) + '</title><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700;900&display=swap" rel="stylesheet"><style>' +
@@ -805,21 +813,23 @@
         '.slide-images{margin-top:1.2rem;width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0.85rem;opacity:0;transform:translateY(20px);transition:opacity 0.5s ease,transform 0.5s ease;}.slide.active .slide-images{opacity:1;transform:translateY(0);}' +
         '.slide-images img{max-width:30%;object-fit:contain;border-radius:10px;border:1px solid rgba(255,215,0,0.45);background:rgba(0,0,0,0.5);box-shadow:0 0 18px rgba(255,215,0,0.2);}.slide-images.single img{max-width:85%;}' +
         '.footer-recovered{position:fixed;bottom:0;left:0;width:100%;height:60px;background:rgba(0,0,0,0.85);border-top:1px solid rgba(255,215,0,0.5);display:flex;justify-content:space-between;align-items:center;padding:0 20px;backdrop-filter:blur(4px);z-index:40;gap:12px;}' +
-        '.footer-info{color:rgba(255,215,0,0.75);font-size:0.9rem;font-family:sans-serif;font-weight:bold;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50%;}' +
+        '.footer-info{color:rgba(255,215,0,0.75);font-size:0.9rem;font-family:sans-serif;font-weight:bold;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50%;cursor:pointer;}' +
         '.controls-wrapper{display:flex;align-items:center;max-width:65%;overflow-x:auto;scrollbar-width:none;opacity:0;visibility:hidden;pointer-events:none;transition:opacity 0.3s ease,visibility 0.3s ease;}.controls-wrapper.visible{opacity:1;visibility:visible;pointer-events:auto;}' +
         '.controls{display:flex;justify-content:center;align-items:center;gap:10px;background:rgba(0,0,0,0.7);padding:5px 16px;border-radius:40px;border:1px solid rgba(255,215,0,0.4);}.controls-circles{gap:8px;padding:5px 10px;}' +
         '.circle-page-btn{width:28px;height:28px;min-width:28px;border-radius:9999px;border:1px solid rgba(255,215,0,0.5);background:rgba(0,0,0,0.8);color:rgba(255,215,0,0.85);font-family:sans-serif;font-size:0.8rem;font-weight:700;cursor:pointer;outline:none;transition:all 0.2s ease;}.circle-page-btn.active{background:#FFD700;color:#000;border-color:#FFD700;box-shadow:0 0 12px rgba(255,215,0,0.75);}' +
         '.page-num{font-family:sans-serif;font-size:0.95rem;color:#FFD700;font-weight:700;min-width:22px;text-align:center;}.progress-container{width:120px;height:4px;background:rgba(255,255,255,0.15);border-radius:4px;overflow:hidden;}.progress-bar{height:100%;background:#FFD700;width:0%;transition:width 0.3s ease;box-shadow:0 0 10px #FFD700;}' +
         '@media(max-width:768px){.slide-images img{max-width:45%;}.slide-images.single img{max-width:90%;}.footer-recovered{height:54px;padding:0 12px;}.progress-container{width:80px;}}</style></head><body><canvas id="bg-canvas"></canvas><main class="presentation-container" id="main-container"><div class="slide-wrapper">' +
-        slidesHTML + '</div><div class="footer-recovered"><div class="footer-info" style="font-size:' + state.footerSize + 'rem;font-weight:' + fw + ';text-decoration:' + fd + ';text-underline-offset:4px;">' + escapeHtml(state.title) + '</div><div class="controls-wrapper" id="controls-wrapper">' + navH + '</div></div></main>' +
-        '<scr' + 'ipt>const slides=document.querySelectorAll(".slide"),tc=Math.max(0,slides.length-1),fb=document.querySelector(".footer-recovered"),cw=document.getElementById("controls-wrapper"),cm=' + cmJson + ',nm=' + nmJson + ';let pb=document.getElementById("progress-bar"),cp=document.getElementById("current-page"),cbs=document.querySelectorAll(".circle-page-btn"),cur=0,rev=false,lt=0,ch=[],mk=' + markedJson + ';' +
-        'function upd(){slides.forEach((s,i)=>s.classList.toggle("active",i===cur));const sh=(cur>0||rev)&&tc>0;cw.classList.toggle("visible",sh);if(cp)cp.textContent=cur>0?String(cur):"1";if(pb)pb.style.width=(cur>0?(cur/tc)*100:0)+"%";cbs.forEach(b=>{const idx=parseInt(b.dataset.index,10);b.classList.toggle("active",cm==="manual"?mk.includes(idx):idx<=cur);});}' +
-        'function bcb(){cbs=document.querySelectorAll(".circle-page-btn");cbs.forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const i=parseInt(b.dataset.index,10);if(cm==="manual"){const p=mk.indexOf(i);if(p>=0){mk.splice(p,1);if(i===cur){let bk;while(ch.length){const c=ch.pop();if(c!==i&&c>=0&&c<slides.length){bk=c;break;}}if(bk===undefined&&mk.length)bk=mk[mk.length-1];if(bk!==undefined){if(bk===0)rev=false;cur=bk;}}}else{if(cur!==i)ch.push(cur);mk.push(i);cur=i;}upd();return;}cur=i;upd();}));}' +
-        'function rvn(){if(nm!=="numbers")return;rev=true;upd();}' +
-        'if(fb){fb.addEventListener("dblclick",e=>{if(e.target.closest("button"))return;lt=0;rvn();});fb.addEventListener("click",e=>{if(e.target.closest("button"))return;const n=Date.now();if(n-lt<350){lt=0;rvn();}else lt=n;});}' +
+        slidesHTML + '</div><div class="footer-recovered"><div class="footer-info" title="Double-click to go to first slide" style="font-size:' + state.footerSize + 'rem;font-weight:' + fw + ';text-decoration:' + fd + ';text-underline-offset:4px;">' + escapeHtml(state.title) + '</div><div class="controls-wrapper" id="controls-wrapper">' + navH + '</div></div></main>' +
+        '<scr' + 'ipt>const slides=document.querySelectorAll(".slide"),li=Math.max(0,slides.length-1),tc=Math.max(0,slides.length-2),fb=document.querySelector(".footer-recovered"),fi=document.querySelector(".footer-info"),cw=document.getElementById("controls-wrapper"),cm=' + cmJson + ',nm=' + nmJson + ';let pb=document.getElementById("progress-bar"),cp=document.getElementById("current-page"),cbs=document.querySelectorAll(".circle-page-btn"),cur=0,ov=null,lt=0,tt=0,ch=[],mk=' + markedJson + ';' +
+        'function upd(){slides.forEach((s,i)=>s.classList.toggle("active",i===cur));const ic=cur>0&&cur<li;const sh=tc>0&&(nm==="numbers"&&ov!==null?ov:ic);cw.classList.toggle("visible",sh);if(cp)cp.textContent=ic?String(cur):"1";if(pb)pb.style.width=(ic&&tc>0?(cur/tc)*100:0)+"%";cbs.forEach(b=>{const idx=parseInt(b.dataset.index,10);b.classList.toggle("active",cm==="manual"?mk.includes(idx):idx<=cur);});}' +
+        'function bcb(){cbs=document.querySelectorAll(".circle-page-btn");cbs.forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const i=parseInt(b.dataset.index,10);if(cm==="manual"){const p=mk.indexOf(i);if(p>=0){mk.splice(p,1);if(i===cur){let bk;while(ch.length){const c=ch.pop();if(c!==i&&c>=0&&c<slides.length){bk=c;break;}}if(bk===undefined&&mk.length)bk=mk[mk.length-1];if(bk!==undefined){if(bk===0||bk===li)ov=null;cur=bk;}}}else{if(cur!==i)ch.push(cur);mk.push(i);cur=i;}upd();return;}cur=i;upd();}));}' +
+        'function rvn(){if(nm!=="numbers")return;const ic=cur>0&&cur<li;ov=!(ov!==null?ov:ic);upd();}' +
+        'function g0(){ov=null;cur=0;upd();}' +
+        'if(fi){fi.addEventListener("dblclick",e=>{e.stopPropagation();tt=0;g0();});fi.addEventListener("click",e=>{e.stopPropagation();const n=Date.now();if(n-tt<350){tt=0;g0();}else tt=n;});}' +
+        'if(fb){fb.addEventListener("dblclick",e=>{if(e.target.closest("button")||e.target.closest(".footer-info"))return;lt=0;rvn();});fb.addEventListener("click",e=>{if(e.target.closest("button")||e.target.closest(".footer-info"))return;const n=Date.now();if(n-lt<350){lt=0;rvn();}else lt=n;});}' +
         'bcb();' +
-        'function nx(){if(cur<slides.length-1){const lv=cur;cur++;if(cm==="manual"){if(ch[ch.length-1]!==lv)ch.push(lv);if(cur>=1&&!mk.includes(cur))mk.push(cur);}upd();}}' +
-        'function pv(){if(cur>0){const lv=cur;cur--;if(cur===0)rev=false;if(cm==="manual"){if(ch[ch.length-1]===cur)ch.pop();const p=mk.indexOf(lv);if(p>=0)mk.splice(p,1);if(cur>=1&&!mk.includes(cur))mk.push(cur);}upd();}}' +
+        'function nx(){if(cur<li){const lv=cur;cur++;if(cur===li)ov=null;if(cm==="manual"){if(ch[ch.length-1]!==lv)ch.push(lv);if(cur>=1&&cur<li&&!mk.includes(cur))mk.push(cur);}upd();}}' +
+        'function pv(){if(cur>0){const lv=cur;cur--;if(cur===0)ov=null;if(cm==="manual"){if(ch[ch.length-1]===cur)ch.pop();const p=mk.indexOf(lv);if(p>=0)mk.splice(p,1);if(cur>=1&&cur<li&&!mk.includes(cur))mk.push(cur);}upd();}}' +
         'document.getElementById("main-container").addEventListener("click",e=>{if(e.target.closest(".footer-recovered")||e.target.closest("button"))return;if(e.clientX<innerWidth*0.3)pv();else if(e.clientX>innerWidth*0.7)nx();});' +
         'document.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="n"||e.key==="N")nx();if(e.key==="ArrowLeft"||e.key==="p"||e.key==="P")pv();});upd();' +
         'const cv=document.getElementById("bg-canvas"),cx=cv.getContext("2d");let w,h,ps=[];function rs(){w=cv.width=innerWidth;h=cv.height=innerHeight;}class P{constructor(){this.r();}r(){this.x=Math.random()*w;this.y=Math.random()*h;this.s=Math.random()*2.2+0.4;this.sx=(Math.random()-0.5)*0.3;this.sy=(Math.random()-0.5)*0.3;this.o=Math.random()*0.5+0.15;this.t=Math.random()*0.025+0.005;this.d=1;}u(){this.x+=this.sx;this.y+=this.sy;this.o+=this.t*this.d;if(this.o>0.8||this.o<0.1)this.d*=-1;if(this.x<0)this.x=w;if(this.x>w)this.x=0;if(this.y<0)this.y=h;if(this.y>h)this.y=0;}dr(){cx.shadowBlur=this.s>1.8?12:0;cx.shadowColor="rgba(255,215,0,0.7)";cx.fillStyle="rgba(255,215,0,"+this.o+")";cx.beginPath();cx.arc(this.x,this.y,this.s,0,Math.PI*2);cx.fill();}}function ip(){ps=[];const n=Math.min(140,(w*h)/7000);for(let i=0;i<n;i++)ps.push(new P());}function an(){cx.clearRect(0,0,w,h);const g=cx.createRadialGradient(w/2,h/2,0,w/2,h/2,w);g.addColorStop(0,"#0b0b0b");g.addColorStop(1,"#000000");cx.fillStyle=g;cx.fillRect(0,0,w,h);ps.forEach(p=>{p.u();p.dr();});requestAnimationFrame(an);}addEventListener("resize",()=>{rs();ip();});rs();ip();an();</scr' + 'ipt></body></html>';
@@ -869,7 +879,7 @@
     modeToggleBtn.onclick = () => {
       userEdited = true;
       state.navMode = state.navMode === 'slider' ? 'numbers' : 'slider';
-      if (state.navMode === 'slider') footerNumbersRevealed = false;
+      if (state.navMode === 'slider') footerNumbersOverride = null;
       saveState();
       updateModeBtn();
       renderFooter();
@@ -939,7 +949,7 @@
     confirmDelBtn.onclick = () => {
       userEdited = true;
       state.slides.splice(currentIndex, 1);
-      state.markedSlides = state.markedSlides.filter((i) => i !== currentIndex).map((i) => (i > currentIndex ? i - 1 : i)).filter((i) => i >= 1);
+      state.markedSlides = state.markedSlides.filter((i) => i !== currentIndex).map((i) => (i > currentIndex ? i - 1 : i)).filter((i) => i >= 1 && i < state.slides.length - 1);
       currentIndex = Math.min(currentIndex, state.slides.length - 1);
       saveState();
       isEditing = false;
@@ -956,7 +966,7 @@
       clearAllStorage();
       state = structuredClone(defaultState);
       circleHistory = [];
-      footerNumbersRevealed = false;
+      footerNumbersOverride = null;
       currentIndex = 0;
       isEditing = false;
       resetConfirms();
@@ -967,12 +977,14 @@
     editForm.onclick = (e) => e.stopPropagation();
 
     function goNextSlide() {
-      if (currentIndex >= state.slides.length - 1) return;
+      const lastIdx = state.slides.length - 1;
+      if (currentIndex >= lastIdx) return;
       const leaving = currentIndex;
       currentIndex++;
+      if (currentIndex === lastIdx) footerNumbersOverride = null;
       if (state.circleMode === 'manual') {
         if (circleHistory[circleHistory.length - 1] !== leaving) circleHistory.push(leaving);
-        if (currentIndex >= 1 && !state.markedSlides.includes(currentIndex)) {
+        if (currentIndex >= 1 && currentIndex < lastIdx && !state.markedSlides.includes(currentIndex)) {
           userEdited = true;
           state.markedSlides.push(currentIndex);
           saveState();
@@ -981,23 +993,49 @@
       updateSlideUI();
     }
 
-    function revealFooterNumbers() {
+    function toggleFooterNumbers() {
       if (state.navMode !== 'numbers') return;
-      footerNumbersRevealed = true;
+      const lastIdx = Math.max(0, state.slides.length - 1);
+      const isContent = currentIndex > 0 && currentIndex < lastIdx;
+      const currentlyVisible = footerNumbersOverride !== null ? footerNumbersOverride : isContent;
+      footerNumbersOverride = !currentlyVisible;
       renderFooter();
     }
 
+    function goToFirstSlide() {
+      footerNumbersOverride = null;
+      currentIndex = 0;
+      isEditing = false;
+      updateSlideUI();
+    }
+
+    footerText.ondblclick = (e) => {
+      e.stopPropagation();
+      lastTitleTap = 0;
+      goToFirstSlide();
+    };
+    footerText.onclick = (e) => {
+      e.stopPropagation();
+      const now = Date.now();
+      if (now - lastTitleTap < 350) {
+        lastTitleTap = 0;
+        goToFirstSlide();
+      } else {
+        lastTitleTap = now;
+      }
+    };
+
     footerBar.ondblclick = (e) => {
-      if (e.target.closest('button')) return;
+      if (e.target.closest('button') || e.target.closest('.footer-info')) return;
       lastFooterTap = 0;
-      revealFooterNumbers();
+      toggleFooterNumbers();
     };
     footerBar.onclick = (e) => {
-      if (e.target.closest('button')) return;
+      if (e.target.closest('button') || e.target.closest('.footer-info')) return;
       const now = Date.now();
       if (now - lastFooterTap < 350) {
         lastFooterTap = 0;
-        revealFooterNumbers();
+        toggleFooterNumbers();
       } else {
         lastFooterTap = now;
       }
@@ -1005,15 +1043,16 @@
 
     function goPrevSlide() {
       if (currentIndex <= 0) return;
+      const lastIdx = Math.max(0, state.slides.length - 1);
       const leaving = currentIndex;
       currentIndex--;
-      if (currentIndex === 0) footerNumbersRevealed = false;
+      if (currentIndex === 0) footerNumbersOverride = null;
       if (state.circleMode === 'manual') {
         if (circleHistory[circleHistory.length - 1] === currentIndex) circleHistory.pop();
         userEdited = true;
         const pos = state.markedSlides.indexOf(leaving);
         if (pos >= 0) state.markedSlides.splice(pos, 1);
-        if (currentIndex >= 1 && !state.markedSlides.includes(currentIndex)) {
+        if (currentIndex >= 1 && currentIndex < lastIdx && !state.markedSlides.includes(currentIndex)) {
           state.markedSlides.push(currentIndex);
         }
         saveState();
