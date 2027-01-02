@@ -150,6 +150,17 @@
     }
     .size-input::-webkit-outer-spin-button, .size-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .unit-label { color: rgba(255,215,0,0.6); font-size: 0.7rem; font-family: sans-serif; }
+    .fmt-btn {
+      width: 24px; height: 24px; border-radius: 4px; cursor: pointer;
+      border: 1px solid rgba(255,215,0,0.4); background: #222; color: rgba(255,215,0,0.8);
+      font-family: sans-serif; font-size: 0.78rem; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: all 0.15s ease; outline: none;
+    }
+    .fmt-btn:hover { border-color: #FFD700; color: #FFD700; }
+    .fmt-btn.active { background: #FFD700; color: #000; border-color: #FFD700; }
+    .fmt-btn.u { text-decoration: underline; text-underline-offset: 2px; font-weight: 700; }
+    .fmt-btn.ml { margin-left: 4px; }
     .images-section { width: 100%; display: flex; flex-direction: column; gap: 0.5rem; }
     .images-header { width: 100%; display: flex; align-items: center; justify-content: space-between; }
     .img-thumbs {
@@ -277,6 +288,8 @@
               <input type="number" class="size-input" id="title-size-input" min="0.5" max="10" step="0.1">
               <button type="button" class="size-btn" id="title-inc">+</button>
               <span class="unit-label">rem</span>
+              <button type="button" class="fmt-btn ml" id="title-bold-btn" title="Bold" aria-label="Toggle title bold">B</button>
+              <button type="button" class="fmt-btn u" id="title-underline-btn" title="Underline" aria-label="Toggle title underline">U</button>
             </div>
           </div>
           <div class="size-control">
@@ -286,6 +299,8 @@
               <input type="number" class="size-input" id="text-size-input" min="0.5" max="10" step="0.1">
               <button type="button" class="size-btn" id="text-inc">+</button>
               <span class="unit-label">rem</span>
+              <button type="button" class="fmt-btn ml" id="text-bold-btn" title="Bold" aria-label="Toggle text bold">B</button>
+              <button type="button" class="fmt-btn u" id="text-underline-btn" title="Underline" aria-label="Toggle text underline">U</button>
             </div>
           </div>
         </div>
@@ -311,6 +326,18 @@
           <div class="img-thumbs" id="img-thumbs" style="display:none;"></div>
         </div>
 
+        <div class="size-control">
+          <span class="size-label">Footer Size</span>
+          <div class="size-input-group">
+            <button type="button" class="size-btn" id="footer-dec">-</button>
+            <input type="number" class="size-input" id="footer-size-input" min="0.5" max="4" step="0.1">
+            <button type="button" class="size-btn" id="footer-inc">+</button>
+            <span class="unit-label">rem</span>
+            <button type="button" class="fmt-btn ml" id="footer-bold-btn" title="Bold" aria-label="Toggle footer text bold">B</button>
+            <button type="button" class="fmt-btn u" id="footer-underline-btn" title="Underline" aria-label="Toggle footer text underline">U</button>
+          </div>
+        </div>
+
         <div class="form-buttons">
           <div class="btn-group">
             <button type="button" class="btn btn-add-page" id="add-page-btn">+ Add Page</button>
@@ -333,7 +360,7 @@
     </footer>
   </main>
 
-  <script id="initial-state" type="application/json">{"title":"⚡ Thomas Edison","slides":[{"title":"Thomas Edison","lines":["1847 – 1931","Milan, Ohio","Inventor \u0026 Innovator"],"images":[]},{"title":"Key Inventions","lines":["• Light Bulb (1879)","• Phonograph (1877)","• Motion Picture Camera","• Electric Power Distribution"],"images":[]},{"title":"Menlo Park","lines":["The First Industrial Lab","Innovation \u0026 Teamwork","New Jersey, USA"],"images":[]},{"title":"Famous Quotes","lines":["• 'Genius is 1% inspiration…'","• 'I have not failed…'","• 'Just found 10,000 ways…'"],"images":[]},{"title":"Legacy","lines":["1,093 Patents","Holder of Light","Died 1931"],"images":[]}],"titleSize":2.5,"textSize":2.8,"imageSize":28,"navMode":"slider","markedSlides":[1]}</script>
+  <script id="initial-state" type="application/json">{"title":"⚡ Thomas Edison","slides":[{"title":"Thomas Edison","lines":["1847 – 1931","Milan, Ohio","Inventor \u0026 Innovator"]},{"title":"Key Inventions","lines":["• Light Bulb (1879)","• Phonograph (1877)","• Motion Picture Camera","• Electric Power Distribution"]},{"title":"Menlo Park","lines":["The First Industrial Lab","Innovation \u0026 Teamwork","New Jersey, USA"]},{"title":"Famous Quotes","lines":["• 'Genius is 1% inspiration…'","• 'I have not failed…'","• 'Just found 10,000 ways…'"]},{"title":"Legacy","lines":["1,093 Patents","Holder of Light","Died 1931"]}],"titleSize":2.5,"textSize":2.8,"footerSize":0.9,"imageSize":28,"titleBold":true,"titleUnderline":false,"textBold":true,"textUnderline":false,"footerBold":true,"footerUnderline":false,"navMode":"slider","markedSlides":[1]}</script>
   <script>
     const STORAGE_KEY = 'presentationState';
     const DB_NAME = 'edisonslides-db';
@@ -356,7 +383,14 @@
         slides,
         titleSize: Math.max(0.5, Math.min(10, Number(raw.titleSize) || 2.5)),
         textSize: Math.max(0.5, Math.min(10, Number(raw.textSize) || 2.8)),
+        footerSize: Math.max(0.5, Math.min(4, Number(raw.footerSize) || 0.9)),
         imageSize: Math.max(10, Math.min(70, Number(raw.imageSize) || 28)),
+        titleBold: typeof raw.titleBold === 'boolean' ? raw.titleBold : true,
+        titleUnderline: typeof raw.titleUnderline === 'boolean' ? raw.titleUnderline : false,
+        textBold: typeof raw.textBold === 'boolean' ? raw.textBold : true,
+        textUnderline: typeof raw.textUnderline === 'boolean' ? raw.textUnderline : false,
+        footerBold: typeof raw.footerBold === 'boolean' ? raw.footerBold : true,
+        footerUnderline: typeof raw.footerUnderline === 'boolean' ? raw.footerUnderline : false,
         navMode: raw.navMode === 'numbers' ? 'numbers' : 'slider',
         markedSlides: marked
       };
@@ -399,6 +433,12 @@
     let currentIndex = 0;
     let isEditing = false;
     let imagesDraft = [];
+    let titleBoldDraft = true;
+    let titleUnderlineDraft = false;
+    let textBoldDraft = true;
+    let textUnderlineDraft = false;
+    let footerBoldDraft = true;
+    let footerUnderlineDraft = false;
     let renderedFooterKey = '';
     let userEdited = false;
 
@@ -414,7 +454,14 @@
     const linesInput = document.getElementById('lines-input');
     const titleSizeInput = document.getElementById('title-size-input');
     const textSizeInput = document.getElementById('text-size-input');
+    const footerSizeInput = document.getElementById('footer-size-input');
     const imgSizeInput = document.getElementById('img-size-input');
+    const titleBoldBtn = document.getElementById('title-bold-btn');
+    const titleUnderlineBtn = document.getElementById('title-underline-btn');
+    const textBoldBtn = document.getElementById('text-bold-btn');
+    const textUnderlineBtn = document.getElementById('text-underline-btn');
+    const footerBoldBtn = document.getElementById('footer-bold-btn');
+    const footerUnderlineBtn = document.getElementById('footer-underline-btn');
     const imagesLabel = document.getElementById('images-label');
     const imgThumbs = document.getElementById('img-thumbs');
     const imageFileInput = document.getElementById('image-file-input');
@@ -424,6 +471,21 @@
     const clearDataBtn = document.getElementById('clear-data-btn');
     const confirmClearBtn = document.getElementById('confirm-clear-btn');
     const cancelClearBtn = document.getElementById('cancel-clear-btn');
+
+    function syncFmtBtns() {
+      titleBoldBtn.classList.toggle('active', titleBoldDraft);
+      titleBoldBtn.setAttribute('aria-pressed', String(titleBoldDraft));
+      titleUnderlineBtn.classList.toggle('active', titleUnderlineDraft);
+      titleUnderlineBtn.setAttribute('aria-pressed', String(titleUnderlineDraft));
+      textBoldBtn.classList.toggle('active', textBoldDraft);
+      textBoldBtn.setAttribute('aria-pressed', String(textBoldDraft));
+      textUnderlineBtn.classList.toggle('active', textUnderlineDraft);
+      textUnderlineBtn.setAttribute('aria-pressed', String(textUnderlineDraft));
+      footerBoldBtn.classList.toggle('active', footerBoldDraft);
+      footerBoldBtn.setAttribute('aria-pressed', String(footerBoldDraft));
+      footerUnderlineBtn.classList.toggle('active', footerUnderlineDraft);
+      footerUnderlineBtn.setAttribute('aria-pressed', String(footerUnderlineDraft));
+    }
 
     function showNotice(msg) {
       noticeToast.textContent = msg;
@@ -449,12 +511,18 @@
           const h3 = document.createElement('h3');
           h3.textContent = slide.title;
           h3.style.fontSize = state.titleSize + 'rem';
+          h3.style.fontWeight = state.titleBold ? '900' : '400';
+          h3.style.textDecoration = state.titleUnderline ? 'underline' : 'none';
+          h3.style.textUnderlineOffset = '4px';
           dDiv.appendChild(h3);
         }
         (slide.lines || []).forEach((line) => {
           const p = document.createElement('p');
           p.textContent = line;
           p.style.fontSize = state.textSize + 'rem';
+          p.style.fontWeight = state.textBold ? '700' : '400';
+          p.style.textDecoration = state.textUnderline ? 'underline' : 'none';
+          p.style.textUnderlineOffset = '4px';
           dDiv.appendChild(p);
         });
         if (Array.isArray(slide.images) && slide.images.length > 0) {
@@ -522,6 +590,10 @@
 
     function renderFooter() {
       footerText.textContent = state.title;
+      footerText.style.fontSize = state.footerSize + 'rem';
+      footerText.style.fontWeight = state.footerBold ? '700' : '400';
+      footerText.style.textDecoration = state.footerUnderline ? 'underline' : 'none';
+      footerText.style.textUnderlineOffset = '4px';
       document.title = state.title;
       const totalContent = Math.max(0, state.slides.length - 1);
       const showControls = currentIndex > 0 && totalContent > 0;
@@ -611,7 +683,15 @@
       linesInput.value = (s.lines || []).join('\n');
       titleSizeInput.value = Number(state.titleSize).toFixed(1);
       textSizeInput.value = Number(state.textSize).toFixed(1);
+      footerSizeInput.value = Number(state.footerSize).toFixed(1);
       imgSizeInput.value = String(Math.round(state.imageSize));
+      titleBoldDraft = Boolean(state.titleBold);
+      titleUnderlineDraft = Boolean(state.titleUnderline);
+      textBoldDraft = Boolean(state.textBold);
+      textUnderlineDraft = Boolean(state.textUnderline);
+      footerBoldDraft = Boolean(state.footerBold);
+      footerUnderlineDraft = Boolean(state.footerUnderline);
+      syncFmtBtns();
       imagesDraft = Array.isArray(s.images) ? [...s.images] : [];
       renderThumbnails();
       resetConfirms();
@@ -649,9 +729,15 @@
     // Download presentation-only HTML (NO editor icons, NO form!)
     function downloadPresentationOnly() {
       const totalContent = Math.max(0, state.slides.length - 1);
+      const tw = state.titleBold ? '900' : '400';
+      const td = state.titleUnderline ? 'underline' : 'none';
+      const pw = state.textBold ? '700' : '400';
+      const pd = state.textUnderline ? 'underline' : 'none';
+      const fw = state.footerBold ? '700' : '400';
+      const fd = state.footerUnderline ? 'underline' : 'none';
       const slidesHTML = state.slides.map((slide, idx) => {
-        const titleH = slide.title ? '<h3 style="font-size:' + state.titleSize + 'rem;">' + escapeHtml(slide.title) + '</h3>' : '';
-        const linesH = (slide.lines || []).map((l) => '<p style="font-size:' + state.textSize + 'rem;">' + escapeHtml(l) + '</p>').join('');
+        const titleH = slide.title ? '<h3 style="font-size:' + state.titleSize + 'rem;font-weight:' + tw + ';text-decoration:' + td + ';text-underline-offset:4px;">' + escapeHtml(slide.title) + '</h3>' : '';
+        const linesH = (slide.lines || []).map((l) => '<p style="font-size:' + state.textSize + 'rem;font-weight:' + pw + ';text-decoration:' + pd + ';text-underline-offset:4px;">' + escapeHtml(l) + '</p>').join('');
         const imgs = Array.isArray(slide.images) ? slide.images : [];
         const imgsH = imgs.length ? '<div class="slide-images' + (imgs.length === 1 ? ' single' : '') + '">' + imgs.map((src) => '<img src="' + escapeHtml(src) + '" style="max-height:' + state.imageSize + 'vh;">').join('') + '</div>' : '';
         return '<div class="slide' + (idx === 0 ? ' active' : '') + '"><div class="slide-content"><div class="display-content">' + titleH + linesH + imgsH + '</div></div></div>';
@@ -681,7 +767,7 @@
         '.circle-page-btn{width:28px;height:28px;min-width:28px;border-radius:9999px;border:1px solid rgba(255,215,0,0.5);background:rgba(0,0,0,0.8);color:rgba(255,215,0,0.85);font-family:sans-serif;font-size:0.8rem;font-weight:700;cursor:pointer;outline:none;transition:all 0.2s ease;}.circle-page-btn.active{background:#FFD700;color:#000;border-color:#FFD700;box-shadow:0 0 12px rgba(255,215,0,0.75);}' +
         '.page-num{font-family:sans-serif;font-size:0.95rem;color:#FFD700;font-weight:700;min-width:22px;text-align:center;}.progress-container{width:120px;height:4px;background:rgba(255,255,255,0.15);border-radius:4px;overflow:hidden;}.progress-bar{height:100%;background:#FFD700;width:0%;transition:width 0.3s ease;box-shadow:0 0 10px #FFD700;}' +
         '@media(max-width:768px){.slide-images img{max-width:45%;}.slide-images.single img{max-width:90%;}.footer-recovered{height:54px;padding:0 12px;}.progress-container{width:80px;}}</style></head><body><canvas id="bg-canvas"></canvas><main class="presentation-container" id="main-container"><div class="slide-wrapper">' +
-        slidesHTML + '</div><div class="footer-recovered"><div class="footer-info">' + escapeHtml(state.title) + '</div><div class="controls-wrapper" id="controls-wrapper">' + navH + '</div></div></main>' +
+        slidesHTML + '</div><div class="footer-recovered"><div class="footer-info" style="font-size:' + state.footerSize + 'rem;font-weight:' + fw + ';text-decoration:' + fd + ';text-underline-offset:4px;">' + escapeHtml(state.title) + '</div><div class="controls-wrapper" id="controls-wrapper">' + navH + '</div></div></main>' +
         '<scr' + 'ipt>const slides=document.querySelectorAll(".slide"),tc=Math.max(0,slides.length-1),cw=document.getElementById("controls-wrapper"),pb=document.getElementById("progress-bar"),cp=document.getElementById("current-page"),cbs=document.querySelectorAll(".circle-page-btn");let cur=0,mk=' + markedJson + ';' +
         'function upd(){slides.forEach((s,i)=>s.classList.toggle("active",i===cur));const sh=cur>0&&tc>0;cw.classList.toggle("visible",sh);if(cp)cp.textContent=sh?String(cur):"1";if(pb)pb.style.width=(sh?(cur/tc)*100:0)+"%";cbs.forEach(b=>{const idx=parseInt(b.dataset.index,10);b.classList.toggle("active",mk.includes(idx));});}' +
         'cbs.forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const i=parseInt(b.dataset.index,10),p=mk.indexOf(i);if(p>=0)mk.splice(p,1);else mk.push(i);cur=i;upd();}));' +
@@ -719,8 +805,17 @@
     document.getElementById('title-inc').onclick = () => stepVal(titleSizeInput, 0.1, 0.5, 10, 1);
     document.getElementById('text-dec').onclick = () => stepVal(textSizeInput, -0.1, 0.5, 10, 1);
     document.getElementById('text-inc').onclick = () => stepVal(textSizeInput, 0.1, 0.5, 10, 1);
+    document.getElementById('footer-dec').onclick = () => stepVal(footerSizeInput, -0.1, 0.5, 4, 1);
+    document.getElementById('footer-inc').onclick = () => stepVal(footerSizeInput, 0.1, 0.5, 4, 1);
     document.getElementById('img-size-dec').onclick = () => stepVal(imgSizeInput, -2, 10, 70, 0);
     document.getElementById('img-size-inc').onclick = () => stepVal(imgSizeInput, 2, 10, 70, 0);
+
+    titleBoldBtn.onclick = () => { titleBoldDraft = !titleBoldDraft; syncFmtBtns(); };
+    titleUnderlineBtn.onclick = () => { titleUnderlineDraft = !titleUnderlineDraft; syncFmtBtns(); };
+    textBoldBtn.onclick = () => { textBoldDraft = !textBoldDraft; syncFmtBtns(); };
+    textUnderlineBtn.onclick = () => { textUnderlineDraft = !textUnderlineDraft; syncFmtBtns(); };
+    footerBoldBtn.onclick = () => { footerBoldDraft = !footerBoldDraft; syncFmtBtns(); };
+    footerUnderlineBtn.onclick = () => { footerUnderlineDraft = !footerUnderlineDraft; syncFmtBtns(); };
 
     modeToggleBtn.onclick = () => {
       userEdited = true;
@@ -735,7 +830,14 @@
       state.title = footerInput.value.trim() || '⚡ Presentation';
       state.titleSize = Math.max(0.5, Math.min(10, parseFloat(titleSizeInput.value) || 2.5));
       state.textSize = Math.max(0.5, Math.min(10, parseFloat(textSizeInput.value) || 2.8));
+      state.footerSize = Math.max(0.5, Math.min(4, parseFloat(footerSizeInput.value) || 0.9));
       state.imageSize = Math.max(10, Math.min(70, Math.round(parseFloat(imgSizeInput.value) || 28)));
+      state.titleBold = titleBoldDraft;
+      state.titleUnderline = titleUnderlineDraft;
+      state.textBold = textBoldDraft;
+      state.textUnderline = textUnderlineDraft;
+      state.footerBold = footerBoldDraft;
+      state.footerUnderline = footerUnderlineDraft;
       state.slides[currentIndex] = {
         title: titleInput.value.trim(),
         lines: linesInput.value.split('\n').map((l) => l.trim()).filter(Boolean),
