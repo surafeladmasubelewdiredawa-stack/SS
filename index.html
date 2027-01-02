@@ -128,6 +128,7 @@
       font-family: 'Noto Sans Ethiopic', sans-serif; font-size: 0.95rem;
       border-radius: 6px; outline: none; user-select: text;
     }
+    .edit-input::placeholder { color: rgba(255,215,0,0.4); }
     .edit-input:focus { border-color: #FFD700; }
     .edit-textarea { min-height: 110px; resize: vertical; }
     .size-control-wrapper { display: flex; flex-direction: column; gap: 0.45rem; width: 100%; }
@@ -866,9 +867,12 @@
 
     function openEdit() {
       const s = state.slides[currentIndex];
-      footerInput.value = state.title;
-      titleInput.value = s.title || '';
-      linesInput.value = (s.lines || []).join('\n');
+      footerInput.value = '';
+      footerInput.placeholder = state.title || 'Footer Title';
+      titleInput.value = '';
+      titleInput.placeholder = s.title || 'Slide Title';
+      linesInput.value = '';
+      linesInput.placeholder = (Array.isArray(s.lines) && s.lines.length > 0 ? s.lines.join('\n') : 'One line per paragraph');
       titleSizeInput.value = Number(state.titleSize).toFixed(1);
       textSizeInput.value = Number(state.textSize).toFixed(1);
       footerSizeInput.value = Number(state.footerSize).toFixed(1);
@@ -1096,7 +1100,11 @@
 
     function saveCurrentDraft() {
       userEdited = true;
-      state.title = footerInput.value.trim() || '⚡ Presentation';
+      const curSlide = state.slides[currentIndex] || { title: '', lines: [] };
+      const typedFooter = footerInput.value.trim();
+      const typedTitle = titleInput.value.trim();
+      const typedLinesRaw = linesInput.value.trim();
+      state.title = typedFooter || state.title || '⚡ Presentation';
       state.titleSize = Math.max(0.5, Math.min(10, parseFloat(titleSizeInput.value) || 2.5));
       state.textSize = Math.max(0.5, Math.min(10, parseFloat(textSizeInput.value) || 2.8));
       state.footerSize = Math.max(0.5, Math.min(4, parseFloat(footerSizeInput.value) || 0.9));
@@ -1108,8 +1116,8 @@
       state.footerBold = footerBoldDraft;
       state.footerUnderline = footerUnderlineDraft;
       const nextSlide = {
-        title: titleInput.value.trim(),
-        lines: linesInput.value.split('\n').map((l) => l.trim()).filter(Boolean),
+        title: typedTitle ? typedTitle : (curSlide.title || ''),
+        lines: typedLinesRaw ? linesInput.value.split('\n').map((l) => l.trim()).filter(Boolean) : (Array.isArray(curSlide.lines) ? [...curSlide.lines] : []),
         images: [...imagesDraft]
       };
       if (pageTitleSizeOv !== null) {
